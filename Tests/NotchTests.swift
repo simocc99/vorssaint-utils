@@ -2152,7 +2152,7 @@ enum NotchTests {
         defaults.set("music", forKey: DefaultsKey.notchHiddenModules)
         suite.expect(NotchProfiles.apply("Lavoro", in: defaults)
                      && defaults.string(forKey: DefaultsKey.notchModuleOrder) == "music,controls"
-                     && defaults.object(forKey: DefaultsKey.notchHiddenModules) == nil,
+                     && (defaults.string(forKey: DefaultsKey.notchHiddenModules) ?? "").isEmpty,
                      "applying a profile restores what it saved and clears what it did not hold")
         let kept = NotchQuickAccessConfiguration.stored(in: defaults).buttons
         suite.expect(kept.contains { $0.actionID == switcher.actionID && $0.symbolName == "star" },
