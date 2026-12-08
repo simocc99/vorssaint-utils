@@ -234,11 +234,18 @@ struct NotchFilesView: View {
             // a click that finds it no longer can beeps instead of doing nothing.
             if let airDrop = Self.airDrop {
                 NotchIconButton(symbol: "dot.radiowaves.left.and.right", title: airDrop.title) {
-                    let urls = shelf.fileURLsForActions()
-                    guard !urls.isEmpty, airDrop.canPerform(withItems: urls) else { NSSound.beep(); return }
-                    // The island never takes focus; AirDrop's window must come forward.
-                    NSApp.activate(ignoringOtherApps: true)
-                    airDrop.perform(withItems: urls)
+                    guard let origin = shareAnchor.origin else { return }
+                    shelf.resolveActionFiles(.airDrop, from: origin) { urls in
+                        // A service of its own, so its delegate belongs to this send.
+                        guard let service = NSSharingService(named: .sendViaAirDrop),
+                              Self.airDropAccepts(urls, with: service) else { NSSound.beep(); return }
+                        // Keeps the island open while the recipient is picked.
+                        let send = ShelfAirDropSend(origin: .island)
+                        if ShelfShareSends.shared.begin(send) { service.delegate = send }
+                        // The island never takes focus; AirDrop's window must come forward.
+                        NSApp.activate(ignoringOtherApps: true)
+                        service.perform(withItems: urls)
+                    }
                 }
                 .disabled(!Self.airDropAccepts(shelf.recordedFileURLsForActions, with: airDrop))
             }
