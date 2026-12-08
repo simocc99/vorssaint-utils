@@ -212,7 +212,9 @@ struct NotchLayoutEditor: View {
         // stays here, dimmed, in the place it takes back once that is on.
         let hidden = button.action?.isAvailable() != true
         return Button { editingName = button.label; editingID = button.id } label: {
-            Image(systemName: button.action?.symbol ?? "questionmark")
+            NotchButtonGlyph(action: button.action ?? .explore,
+                             symbol: button.symbolName ?? button.action?.symbol ?? "questionmark",
+                             ownSymbol: button.symbolName != nil)
                 .font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
                 .frame(width: 30, height: 30).background(.black, in: Circle())
                 .overlay { Circle().strokeBorder(editingID == button.id ? Color.accentColor : .white.opacity(0.2), lineWidth: 1.5) }
@@ -249,6 +251,9 @@ struct NotchLayoutEditor: View {
                 }.controlSize(.small)
                 NotchActionChooser(title: "", selected: button.action) { action in
                     if let index = configuration.buttons.firstIndex(where: { $0.id == button.id }) { configuration.buttons[index].actionID = action.id }
+                }
+                NotchSymbolPicker(selected: configuration.buttons.first { $0.id == button.id }?.symbolName) { symbol in
+                    if let index = configuration.buttons.firstIndex(where: { $0.id == button.id }) { configuration.buttons[index].symbolName = symbol }
                 }
                 Button(editor.removeButton, role: .destructive) {
                     editingID = nil
@@ -386,8 +391,9 @@ struct NotchActionChooser: View {
                     }
                     group(editor.sectionActions, actions: [.explore, .settings] + NotchModule.allCases.map(NotchQuickAction.module))
                     group(editor.quickActions, actions: [.pin] + NotchControlItem.allCases.filter { !$0.isLevel }.map(NotchQuickAction.control))
+                    if query.isEmpty { NotchPersonalChooser(selected: selected, choose: choose) }
                 }.padding(2)
-            }.frame(height: 200)
+            }.frame(height: 260)
         }.padding(title.isEmpty ? 0 : 16).frame(width: title.isEmpty ? nil : 340)
             .onAppear { searching = !title.isEmpty }
     }

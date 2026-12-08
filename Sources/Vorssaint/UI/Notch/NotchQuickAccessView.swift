@@ -121,7 +121,7 @@ struct NotchQuickAccessView: View {
             return false
         }()
         var actionTitle = action.title(l10n)
-        var symbol = action.symbol
+        var symbol = button.symbolName ?? action.symbol
         switch action {
         case .explore where isBack: symbol = "arrow.uturn.backward"
         case .pin:
@@ -139,7 +139,7 @@ struct NotchQuickAccessView: View {
         return Button {
             service.activateQuickAction(action)
         } label: {
-            Image(systemName: symbol)
+            NotchButtonGlyph(action: action, symbol: symbol, ownSymbol: button.symbolName != nil)
                 .font(.system(size: 17, weight: .medium))
                 .frame(width: NotchQuickAccessLayout.diameter, height: NotchQuickAccessLayout.diameter)
                 // In glass the drop beneath carries the island's shade, which
@@ -280,6 +280,24 @@ struct NotchQuickAccessDrop: Shape {
     }
 }
 
+/// A button's picture: an app the user added shows its own icon, until they
+/// choose a symbol for it.
+struct NotchButtonGlyph: View {
+    let action: NotchQuickAction
+    let symbol: String
+    let ownSymbol: Bool
+
+    var body: some View {
+        if !ownSymbol, case .custom(.app(let path)) = action,
+           FileManager.default.fileExists(atPath: path) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: path))
+                .resizable().aspectRatio(contentMode: .fit).frame(width: 18, height: 18)
+        } else {
+            Image(systemName: symbol)
+        }
+    }
+}
+
 extension NotchQuickAction {
     var symbol: String {
         switch self {
@@ -288,6 +306,7 @@ extension NotchQuickAction {
         case .pin: return "pin"
         case .module(let module): return module.symbol
         case .control(let item): return item.symbol
+        case .custom(let link): return link.symbol
         }
     }
 
@@ -298,6 +317,7 @@ extension NotchQuickAction {
         case .pin: return FeatureStrings.notch(l10n.language).pin
         case .module(let module): return module.title(l10n.language)
         case .control(let item): return item.title(l10n)
+        case .custom(let link): return link.defaultTitle
         }
     }
 }

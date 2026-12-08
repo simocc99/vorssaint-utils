@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Vorssaint
+
+import Foundation
+
+/// A button the user made: it opens an app, a file or folder, or a web page,
+/// runs one of their Shortcuts, or switches to a saved island profile. The
+/// whole choice lives in the button's action ID, so the saved layout, its
+/// backup and the drag editor handle it like any built-in action.
+enum NotchCustomLink: Hashable {
+    case app(path: String)
+    case item(path: String)
+    case web(address: String)
+    case shortcut(name: String)
+    case profile(name: String)
+
+    static let prefix = "my."
+    /// Long enough for any real path or address, short enough that twelve
+    /// buttons stay well inside the layout's size limit.
+    static let maximumValueLength = 1024
+
+    private var kind: String {
+        switch self {
+        case .app: return "app"
+        case .item: return "item"
+        case .web: return "web"
+        case .shortcut: return "shortcut"
+        case .profile: return "profile"
+        }
+    }
+
+    var value: String {
+        switch self {
+        case .app(let path), .item(let path): return path
+        case .web(let address): return address
+        case .shortcut(let name), .profile(let name): return name
+        }
+    }
+
+    var id: String { Self.prefix + kind + ":" + value }
+
+    init?(id: String) {
+        guard id.hasPrefix(Self.prefix) else { return nil }
+        let rest = id.dropFirst(Self.prefix.count)
+        guard let colon = rest.firstIndex(of: ":") else { return nil }
+        let value = String(rest[rest.index(after: colon)...])
+        guard Self.isValid(value) else { return nil }
+        switch String(rest[..<colon]) {
+        case "app" where value.hasPrefix("/"): self = .app(path: value)
+        case "item" where value.hasPrefix("/"): self = .item(path: value)
+        case "web" where Self.webAddress(value) == value: self = .web(address: value)
+        case "shortcut": self = .shortcut(name: value)
+        case "profile": self = .profile(name: value)
+        default: return nil
+        }
+    }
+
+    private static func isValid(_ value: String) -> Bool {
+        !value.isEmpty && value.count <= maximumValueLength
+            && value.rangeOfCharacter(from: .newlines) == nil
+    }
+
+    /// What the user typed as a web address, made complete: `example.com`
+    /// becomes `https://example.com`. Only web pages are accepted, so a button
+    /// can never be a disguised command for another app.
+    static func webAddress(_ typed: String) -> String? {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isValid(text), text.rangeOfCharacter(from: .whitespaces) == nil else { return nil }
+        let complete = text.contains("://") ? text : "https://" + text
+        guard let parts = URLComponents(string: complete),
+              let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = parts.host, !host.isEmpty else { return nil }
+        return complete
+    }
+
+    /// Where opening the button leads; nil for a profile, which stays inside.
+    var url: URL? {
+        switch self {
+        case .app(let path), .item(let path):
+            return URL(fileURLWithPath: path)
+        case .web(let address):
+            return URL(string: address)
+        case .shortcut(let name):
+            var parts = URLComponents()
+            parts.scheme = "shortcuts"
+            parts.host = "run-shortcut"
+            parts.queryItems = [URLQueryItem(name: "name", value: name)]
+            return parts.url
+        case .profile:
+            return nil
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .app: return "app.dashed"
+        case .item: return "folder"
+        case .web: return "globe"
+        case .shortcut: return "wand.and.rays"
+        case .profile: return "person.crop.rectangle.stack"
+        }
+    }
+
+    /// The name shown until the user types their own.
+    var defaultTitle: String {
+        switch self {
+        case .app(let path):
+            return ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+        case .item(let path):
+            return (path as NSString).lastPathComponent
+        case .web(let address):
+            let host = URLComponents(string: address)?.host ?? address
+            return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        case .shortcut(let name), .profile(let name):
+            return name
+        }
+    }
+
+    /// Symbols offered for any button, besides its own.
+    static let symbolChoices = [
+        "star", "heart", "house", "briefcase", "gamecontroller", "book", "graduationcap", "cart",
+        "music.note", "film", "camera", "paintbrush", "hammer", "wrench.and.screwdriver", "terminal", "chevron.left.forwardslash.chevron.right",
+        "envelope", "message", "phone", "calendar", "bell", "bolt", "flame", "leaf",
+        "moon", "sun.max", "lightbulb", "tv", "wifi", "lock.shield", "airplane", "car",
+    ]
+}

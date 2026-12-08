@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Vorssaint
+
+import Foundation
+
+/// The texts for the user's own buttons and the island profiles. Italian and
+/// English only; the other languages read English.
+struct NotchPersonalStrings {
+    let yours: String
+    let app: String
+    let item: String
+    let web: String
+    let webPrompt: String
+    let shortcut: String
+    let shortcutPrompt: String
+    let add: String
+    let icon: String
+    let originalIcon: String
+    let profiles: String
+    let profilesHint: String
+    let profileName: String
+    let save: String
+    let apply: String
+    let delete: String
+    let full: String
+}
+
+extension FeatureStrings {
+    static func notchPersonal(_ language: AppLanguage) -> NotchPersonalStrings {
+        switch language {
+        case .it: return .it
+        default: return .enUS
+        }
+    }
+}
+
+extension NotchPersonalStrings {
+    static let enUS = NotchPersonalStrings(
+        yours: "Your own", app: "App…", item: "File or folder…", web: "Website", webPrompt: "example.com",
+        shortcut: "Shortcut", shortcutPrompt: "Exact name in the Shortcuts app", add: "Add",
+        icon: "Icon", originalIcon: "Original", profiles: "Island profiles",
+        profilesHint: "Save how the island is arranged now, then switch back with one click, here or from a button you add to the island.",
+        profileName: "Name, for example Work", save: "Save", apply: "Use", delete: "Delete",
+        full: "There is no room for another profile. Delete one first.")
+    static let it = NotchPersonalStrings(
+        yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
+        shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
+        icon: "Icona", originalIcon: "Originale", profiles: "Profili dell’isola",
+        profilesHint: "Salva com’è disposta l’isola adesso e richiamala con un clic, da qui o da un pulsante che aggiungi sull’isola.",
+        profileName: "Nome, per esempio Lavoro", save: "Salva", apply: "Usa", delete: "Elimina",
+        full: "Non c’è posto per un altro profilo. Eliminane prima uno.")
+}

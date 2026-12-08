@@ -1443,6 +1443,7 @@ enum NotchQuickAccessSide: String, CaseIterable, Codable {
 
 enum NotchQuickAction: Hashable, Identifiable {
     case explore, settings, pin, module(NotchModule), control(NotchControlItem)
+    case custom(NotchCustomLink)
 
     var id: String {
         switch self {
@@ -1451,6 +1452,7 @@ enum NotchQuickAction: Hashable, Identifiable {
         case .pin: return "pin"
         case .module(let module): return module.rawValue
         case .control(let item): return "control." + item.rawValue
+        case .custom(let link): return link.id
         }
     }
 
@@ -1463,6 +1465,7 @@ enum NotchQuickAction: Hashable, Identifiable {
             if id.hasPrefix("control."), let item = NotchControlItem(rawValue: String(id.dropFirst(8))) {
                 self = .control(item)
             } else if let module = NotchModule(rawValue: id) { self = .module(module) }
+            else if let link = NotchCustomLink(id: id) { self = .custom(link) }
             else { return nil }
         }
     }
@@ -1476,6 +1479,8 @@ enum NotchQuickAction: Hashable, Identifiable {
         switch self {
         case .module(let module): return NotchSupport.modules(in: defaults).contains(module)
         case .control(let item): return item.isAvailable(in: defaults)
+        // A button for a deleted profile waits, hidden, for one of that name.
+        case .custom(.profile(let name)): return NotchProfiles.names(in: defaults).contains(name)
         default: return true
         }
     }
@@ -1486,8 +1491,12 @@ struct NotchQuickButton: Codable, Equatable, Identifiable {
     var actionID: String
     var side: NotchQuickAccessSide
     var label: String
+    /// The user's own icon; nil keeps the action's.
+    var symbolName: String?
 
-    init(id: UUID = UUID(), action: NotchQuickAction, side: NotchQuickAccessSide, label: String = "") {
+    init(id: UUID = UUID(), action: NotchQuickAction, side: NotchQuickAccessSide, label: String = "",
+         symbolName: String? = nil) {
+        self.symbolName = symbolName
         self.id = id
         actionID = action.id
         self.side = side
@@ -1538,6 +1547,9 @@ struct NotchQuickAccessConfiguration: Equatable, Codable {
             var result = button
             result.label = String(button.label.components(separatedBy: .newlines).joined(separator: " ")
                 .trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            result.symbolName = button.symbolName.flatMap {
+                NotchCustomLink.symbolChoices.contains($0) ? $0 : nil
+            }
             return result
         }
         return Self(buttons: safe)

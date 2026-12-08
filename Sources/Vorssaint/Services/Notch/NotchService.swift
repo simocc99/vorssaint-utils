@@ -2126,6 +2126,12 @@ final class NotchService: ObservableObject {
         case .settings: openSettings()
         case .pin: pinned.toggle()
         case .module(let module): select(module)
+        case .custom(let link):
+            if case .profile(let name) = link {
+                NotchProfiles.apply(name)
+            } else if let url = link.url {
+                perform { NSWorkspace.shared.open(url) }
+            }
         case .control(let item):
             switch item {
             case .keepAwake: KeepAwakeManager.shared.toggle()

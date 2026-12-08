@@ -2118,6 +2118,54 @@ enum NotchTests {
                "copies on other displays rest at the same brightness and wake only for the pointer on them")
     }
 
+    /// The user's own buttons and the saved arrangements of the island.
+    static func personalButtonsAndProfiles(_ suite: TestSuite) {
+        let links: [NotchCustomLink] = [.app(path: "/Applications/Mail.app"), .item(path: "/Users/a b/Documenti"),
+                                        .web(address: "https://example.com/a:b"), .shortcut(name: "Luci: sala"),
+                                        .profile(name: "Lavoro")]
+        suite.expect(links.allSatisfy { NotchQuickAction(id: $0.id) == .custom($0) },
+                     "every kind of personal button survives being saved by its identifier")
+        suite.expect(NotchCustomLink.webAddress("example.com") == "https://example.com"
+                     && NotchCustomLink.webAddress("file:///etc/passwd") == nil
+                     && NotchCustomLink.webAddress("javascript://x") == nil
+                     && NotchCustomLink.webAddress("due parole") == nil
+                     && NotchCustomLink(id: "my.web:shortcuts://run-shortcut") == nil
+                     && NotchCustomLink(id: "my.app:relative/path") == nil
+                     && NotchCustomLink(id: "my.shortcut:") == nil,
+                     "a personal button opens only web pages, absolute paths and named shortcuts")
+        suite.expect(NotchCustomLink.shortcut(name: "A & B").url?.absoluteString
+                     == "shortcuts://run-shortcut?name=A%20%26%20B",
+                     "a shortcut's name is escaped in the address that runs it")
+
+        let domain = "com.vorssaint.tests.notch-profiles"
+        let defaults = UserDefaults(suiteName: domain)!
+        defaults.removePersistentDomain(forName: domain)
+        defer { defaults.removePersistentDomain(forName: domain) }
+        defaults.set("music,controls", forKey: DefaultsKey.notchModuleOrder)
+        suite.expect(NotchProfiles.save("  Lavoro ", in: defaults) && NotchProfiles.names(in: defaults) == ["Lavoro"]
+                     && !NotchProfiles.save("   ", in: defaults),
+                     "a profile is saved under its trimmed name, never under an empty one")
+        let switcher = NotchQuickButton(action: .custom(.profile(name: "Lavoro")), side: .left, symbolName: "star")
+        defaults.set(NotchQuickAccessConfiguration(buttons: [switcher]).encoded,
+                     forKey: DefaultsKey.notchQuickAccessLayout)
+        defaults.set("files", forKey: DefaultsKey.notchModuleOrder)
+        defaults.set("music", forKey: DefaultsKey.notchHiddenModules)
+        suite.expect(NotchProfiles.apply("Lavoro", in: defaults)
+                     && defaults.string(forKey: DefaultsKey.notchModuleOrder) == "music,controls"
+                     && defaults.object(forKey: DefaultsKey.notchHiddenModules) == nil,
+                     "applying a profile restores what it saved and clears what it did not hold")
+        let kept = NotchQuickAccessConfiguration.stored(in: defaults).buttons
+        suite.expect(kept.contains { $0.actionID == switcher.actionID && $0.symbolName == "star" },
+                     "the button that switched profiles stays on the island afterwards")
+        for index in 1..<NotchProfiles.maximumCount { NotchProfiles.save("P\(index)", in: defaults) }
+        suite.expect(!NotchProfiles.save("Troppi", in: defaults) && NotchProfiles.save("Lavoro", in: defaults),
+                     "a full list takes no new profile but still updates an existing one")
+        NotchProfiles.delete("Lavoro", in: defaults)
+        suite.expect(!NotchQuickAction.custom(.profile(name: "Lavoro")).isAvailable(in: defaults)
+                     && !NotchProfiles.apply("Lavoro", in: defaults),
+                     "a deleted profile's button hides and does nothing")
+    }
+
     static func run(_ suite: TestSuite) {
         shortcutContracts(suite)
         let previewStrip: CGFloat = 37
@@ -2720,6 +2768,7 @@ enum NotchTests {
         defaults.set(true, forKey: AppFeature.scratchpad.availabilityKey)
         defaults.set("mixer,commandBar", forKey: DefaultsKey.notchHiddenControls)
         defaults.set("", forKey: DefaultsKey.notchControlOrder)
+        personalButtonsAndProfiles(suite)
         let allModules = NotchModule.allCases
         suite.expect(Set(allModules.map(\.shortcutKey)).count == allModules.count,
                "every section has a unique direct shortcut, including destinations after the ninth")
