@@ -28,6 +28,9 @@ struct NotchPersonalStrings {
     let touchAlways: String
     let touchNever: String
     let touchHint: String
+    let preview: String
+    let previewToggle: String
+    let previewHint: String
 }
 
 extension FeatureStrings {
@@ -48,7 +51,9 @@ extension NotchPersonalStrings {
         profileName: "Name, for example Work", save: "Save", apply: "Use", delete: "Delete",
         full: "There is no room for another profile. Delete one first.",
         touch: "Bigger buttons for touch", touchAutomatic: "When I touch", touchAlways: "Always", touchNever: "Never",
-        touchHint: "On a touchscreen the island’s small buttons grow while you use a finger. If they don’t, choose Always.")
+        touchHint: "On a touchscreen the island’s small buttons grow while you use a finger. If they don’t, choose Always.",
+        preview: "MacBook OLED preview", previewToggle: "Draw the island as a pill",
+        previewHint: "Shows the shape it takes around the pill camera. It imitates only the screen: Apple’s own island and touch are not simulated.")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
@@ -57,5 +62,7 @@ extension NotchPersonalStrings {
         profileName: "Nome, per esempio Lavoro", save: "Salva", apply: "Usa", delete: "Elimina",
         full: "Non c’è posto per un altro profilo. Eliminane prima uno.",
         touch: "Pulsanti più grandi per il touch", touchAutomatic: "Quando tocco", touchAlways: "Sempre", touchNever: "Mai",
-        touchHint: "Sul touchscreen i pulsanti piccoli dell’isola si ingrandiscono mentre usi il dito. Se non succede, scegli Sempre.")
+        touchHint: "Sul touchscreen i pulsanti piccoli dell’isola si ingrandiscono mentre usi il dito. Se non succede, scegli Sempre.",
+        preview: "Anteprima MacBook OLED", previewToggle: "Disegna l’isola a pillola",
+        previewHint: "Mostra la forma che prende attorno alla fotocamera a pillola. Imita solo lo schermo: l’isola di Apple e il touch non sono simulati.")
 }

@@ -204,3 +204,21 @@ struct NotchTouchCard: View {
         }
     }
 }
+
+/// Lets a Mac without a cutout try the pill-shaped island.
+struct NotchPillPreviewCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @AppStorage(DefaultsKey.notchPillPreview) private var preview = false
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        if !NotchSupport.hasNotchedDisplay {
+            SettingsCard(title: text.preview) {
+                Toggle(text.previewToggle, isOn: $preview)
+                    .toggleStyle(.switch)
+                Text(text.previewHint).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}

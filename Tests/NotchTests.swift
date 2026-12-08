@@ -2120,6 +2120,14 @@ enum NotchTests {
 
     /// The user's own buttons and the saved arrangements of the island.
     static func personalButtonsAndProfiles(_ suite: TestSuite) {
+        suite.expect(NotchPillPreview.applies(enabled: true, hasCutout: false)
+                     && !NotchPillPreview.applies(enabled: true, hasCutout: true)
+                     && !NotchPillPreview.applies(enabled: false, hasCutout: false),
+                     "the pill preview never changes a Mac that has a cutout of its own")
+        let previewed = NotchGeometry(screen: CGRect(x: 0, y: 0, width: 1440, height: 900),
+                                      safeAreaTop: NotchPillPreview.safeAreaTop,
+                                      cameraWidth: NotchPillPreview.cameraWidth, menuBarHeight: 24)
+        suite.expect(previewed.hasPillCamera, "the preview's measurements read as a pill camera")
         var finger = NotchTouchState()
         finger.pointerMoved(at: 5)
         suite.expect(!finger.touching, "a pointer alone never reads as touch")

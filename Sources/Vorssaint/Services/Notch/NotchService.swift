@@ -4292,8 +4292,11 @@ final class NotchService: ObservableObject {
         if let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             cameraWidth = max(0, right.minX - left.maxX)
         } else { cameraWidth = 0 }
-        return NotchGeometry(screen: screen.frame, safeAreaTop: screen.safeAreaInsets.top,
-                             cameraWidth: cameraWidth, physicalCameraX: screen.auxiliaryTopLeftArea?.maxX,
+        let preview = previewsPill
+        return NotchGeometry(screen: screen.frame,
+                             safeAreaTop: preview ? NotchPillPreview.safeAreaTop : screen.safeAreaInsets.top,
+                             cameraWidth: preview ? NotchPillPreview.cameraWidth : cameraWidth,
+                             physicalCameraX: screen.auxiliaryTopLeftArea?.maxX,
                              layout: NotchSize(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchSize) ?? "") ?? .spacious,
                              menuBarHeight: menuBarMeasurements.height(
                                 displayID: screen.notchDisplayID, frame: screen.frame,
@@ -4568,7 +4571,15 @@ final class NotchService: ObservableObject {
     /// Around a pill camera the island is drawn over the system's own while
     /// it is shown. The system's Space also shows over a screen saver, so the
     /// island leaves it for one; a lock takes the whole island down first.
-    private var coversSystemIsland: Bool { geometry.hasPillCamera && !session.screenSaverRunning }
+    private var coversSystemIsland: Bool {
+        // A preview has no system island to cover.
+        geometry.hasPillCamera && !previewsPill && !session.screenSaverRunning
+    }
+
+    private var previewsPill: Bool {
+        NotchPillPreview.applies(enabled: UserDefaults.standard.bool(forKey: DefaultsKey.notchPillPreview),
+                                 hasCutout: NotchSupport.hasNotchedDisplay)
+    }
 
     private func updateSession(_ change: (inout NotchSessionState) -> Void) {
         guard running else { return }

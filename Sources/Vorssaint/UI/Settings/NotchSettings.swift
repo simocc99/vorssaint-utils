@@ -244,6 +244,7 @@ struct NotchSettings: View {
             }
             NotchProfilesCard()
             NotchTouchCard()
+            NotchPillPreviewCard()
             SettingsCard(title: text.size) {
                 HStack(spacing: 10) {
                     choice(text.compact, symbol: "rectangle.compress.vertical", selected: size == NotchSize.compact.rawValue) { size = NotchSize.compact.rawValue }

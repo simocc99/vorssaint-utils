@@ -1011,6 +1011,7 @@ enum DefaultsKey {
     static let notchQuickAccessLayout = "notchQuickAccessLayout"
     static let notchProfiles = "notchProfiles" // [name: [preference key: value]]
     static let notchTouchTargets = "notchTouchTargets" // NotchTouchTargets raw value
+    static let notchPillPreview = "notchPillPreview"
     static let notchQuickAccessSide = "notchQuickAccessSide"
     static let notchQuickAccessSecond = "notchQuickAccessSecond"
     static let notchQuickAccessThird = "notchQuickAccessThird"
