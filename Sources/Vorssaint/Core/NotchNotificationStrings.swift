@@ -37,7 +37,7 @@ extension FeatureStrings {
             hideSystemBanner: "Hide the system banner",
             hideSystemBannerHint: "Hide the original while the Dynamic Island shows it. To mirror an app’s notifications, keep its desktop alerts on in macOS.",
             hideContent: "Hide content",
-            hideContentHint: "Shows only the app's name, not the message's title or text.",
+            hideContentHint: "Shows only the app’s name, not the message’s title or text.",
             contentHidden: "Content hidden")
         case .ptBR: return NotchNotificationStrings(
             title: "Notificações",
