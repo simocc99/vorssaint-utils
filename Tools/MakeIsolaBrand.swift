@@ -38,8 +38,9 @@ write("AppIcon-Default.png", side: 1024) { side in
                                 width: side * 0.064, height: side * 0.064)).fill()
 }
 
-// The menu bar glyph's master: only its shape counts.
+// The menu bar glyph's master: only its shape counts. It must stay under
+// twice as wide as it is tall, or the Keep Awake icon clips it.
 write("logo.png", side: 1024) { side in
     NSColor.black.setFill()
-    pill(NSRect(x: side * 0.08, y: side * 0.32, width: side * 0.84, height: side * 0.36)).fill()
+    pill(NSRect(x: side * 0.18, y: side * 0.32, width: side * 0.64, height: side * 0.36)).fill()
 }
