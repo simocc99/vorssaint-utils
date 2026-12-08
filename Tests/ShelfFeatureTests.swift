@@ -304,6 +304,7 @@ enum ShelfFeatureTests {
         ShelfFileResolutionTests.run(suite)
         ShelfFilePromiseTests.run(suite)
         ShelfDropRoutingTests.run(suite)
+        ShelfShareSendTests.run(suite)
 
         // MARK: Shelf and the screenshot editor (#2812)
 
