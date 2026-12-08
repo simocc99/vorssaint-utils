@@ -291,6 +291,7 @@ final class NotchService: ObservableObject {
     private var session = NotchSessionState()
     /// Brings the island back if a logout, restart or shut down is cancelled.
     private var powerOffRecovery: DispatchWorkItem?
+    private var systemYieldWork: DispatchWorkItem?
     private var suspended: Bool { !session.canPresent }
     @Published private(set) var hiddenInFullscreen = false {
         didSet {
@@ -1423,6 +1424,7 @@ final class NotchService: ObservableObject {
         NotchAccessoryService.shared.stop()
         NotchWatchService.shared.stop()
         NotchMicrophoneActivity.shared.stop()
+        systemYieldWork?.cancel(); systemYieldWork = nil
         let cancelCapture = captureControlsCancel
         endCaptureControls()
         cancelCapture?()
@@ -4571,9 +4573,34 @@ final class NotchService: ObservableObject {
     /// Around a pill camera the island is drawn over the system's own while
     /// it is shown. The system's Space also shows over a screen saver, so the
     /// island leaves it for one; a lock takes the whole island down first.
-    private var coversSystemIsland: Bool {
+    private var coversSystemIsland: Bool { standsOverSystemIsland && systemYieldWork == nil }
+
+    /// Where the island sits when it is not stepping aside for the system.
+    private var standsOverSystemIsland: Bool {
         // A preview has no system island to cover.
         geometry.hasPillCamera && !previewsPill && !session.screenSaverRunning
+    }
+
+    /// macOS answered a volume key with its own indicator, which this island
+    /// would otherwise keep covered.
+    private func leaveVolumeToSystemIsland() {
+        guard !expanded, NotchSystemYield.leavesVolume(
+            enabled: NotchSystemYield.isOn(), coversSystemIsland: standsOverSystemIsland) else { return }
+        yieldToSystemIsland()
+    }
+
+    /// Another press while stepped aside starts the wait again.
+    private func yieldToSystemIsland() {
+        systemYieldWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.systemYieldWork = nil
+            guard self.running, !self.suspended else { return }
+            self.refreshPresentation()
+        }
+        systemYieldWork = work
+        windowHost?.setCoversSystemIsland(false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + NotchSystemYield.duration, execute: work)
     }
 
     private var previewsPill: Bool {
@@ -5219,7 +5246,10 @@ final class NotchService: ObservableObject {
             return
         }
         // The level this press moved is already on screen in macOS's own HUD.
-        if confirmsNativeVolumeKey(volume: volume, muted: muted) { return }
+        if confirmsNativeVolumeKey(volume: volume, muted: muted) {
+            leaveVolumeToSystemIsland()
+            return
+        }
         guard volume != baseline || (muteBaseline != nil && muted != muteBaseline) else { return }
         guard !ownsLevelAdjustment(.volume) else { return }
         // A level the output set on its own carries no news: adaptive volume
@@ -5324,6 +5354,11 @@ final class NotchService: ObservableObject {
                 ? text.charged : L10n.shared.s.powerPluggedIn) : text.onBattery
         let charged = next.externalConnected && before.isCharging && !next.isCharging && next.chargePercent == 100
         let reaction = NotchMascotSupport.powerReaction(pluggedIn: pluggedIn, charged: charged, low: low)
+        if NotchSystemYield.leavesPower(enabled: NotchSystemYield.isOn(), coversSystemIsland: standsOverSystemIsland,
+                                        pluggedIn: pluggedIn, low: low) {
+            yieldToSystemIsland()
+            return
+        }
         show(NotchNotice(event: .battery, title: title,
                          detail: next.chargePercent.map { "\($0)%" } ?? "",
                          symbol: next.externalConnected ? "battery.100percent.bolt" : "battery.25percent",

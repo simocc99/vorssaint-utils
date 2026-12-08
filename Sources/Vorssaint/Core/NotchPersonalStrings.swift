@@ -31,6 +31,9 @@ struct NotchPersonalStrings {
     let preview: String
     let previewToggle: String
     let previewHint: String
+    let apple: String
+    let appleToggle: String
+    let appleHint: String
 }
 
 extension FeatureStrings {
@@ -53,7 +56,9 @@ extension NotchPersonalStrings {
         touch: "Bigger buttons for touch", touchAutomatic: "When I touch", touchAlways: "Always", touchNever: "Never",
         touchHint: "On a touchscreen the island’s small buttons grow while you use a finger. If they don’t, choose Always.",
         preview: "MacBook OLED preview", previewToggle: "Draw the island as a pill",
-        previewHint: "Shows the shape it takes around the pill camera. It imitates only the screen: Apple’s own island and touch are not simulated.")
+        previewHint: "Shows the shape it takes around the pill camera. It imitates only the screen: Apple’s own island and touch are not simulated.",
+        apple: "Apple’s island", appleToggle: "Leave volume and charging to it",
+        appleHint: "For a few seconds this island steps aside, so the system’s indicator shows.")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
@@ -64,5 +69,7 @@ extension NotchPersonalStrings {
         touch: "Pulsanti più grandi per il touch", touchAutomatic: "Quando tocco", touchAlways: "Sempre", touchNever: "Mai",
         touchHint: "Sul touchscreen i pulsanti piccoli dell’isola si ingrandiscono mentre usi il dito. Se non succede, scegli Sempre.",
         preview: "Anteprima MacBook OLED", previewToggle: "Disegna l’isola a pillola",
-        previewHint: "Mostra la forma che prende attorno alla fotocamera a pillola. Imita solo lo schermo: l’isola di Apple e il touch non sono simulati.")
+        previewHint: "Mostra la forma che prende attorno alla fotocamera a pillola. Imita solo lo schermo: l’isola di Apple e il touch non sono simulati.",
+        apple: "Isola di Apple", appleToggle: "Lascia a lei volume e ricarica",
+        appleHint: "Per qualche secondo questa isola si fa da parte, così si vede l’indicatore di sistema.")
 }

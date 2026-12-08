@@ -355,6 +355,7 @@ if (( TEST )); then
         Sources/Vorssaint/Services/Notch/NotchProfiles.swift
         Sources/Vorssaint/Services/Notch/NotchTouchInput.swift
         Sources/Vorssaint/Services/Notch/NotchPillPreview.swift
+        Sources/Vorssaint/Services/Notch/NotchSystemYield.swift
         Sources/Vorssaint/Services/Notch/NotchMenuBarSpace.swift
         Sources/Vorssaint/Services/Notch/NotchAudioLevelSupport.swift
         Sources/Vorssaint/Services/Notch/NotchVolumeKeyGate.swift

@@ -222,3 +222,24 @@ struct NotchPillPreviewCard: View {
         }
     }
 }
+
+/// Whether volume and charging belong to Apple's island, on a Mac that has one.
+struct NotchAppleIslandCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var yields = NotchSystemYield.isOn()
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        if NotchSystemYield.hasPillDisplay {
+            SettingsCard(title: text.apple) {
+                Toggle(text.appleToggle, isOn: $yields)
+                    .toggleStyle(.switch)
+                    .onChange(of: yields) { _, value in
+                        UserDefaults.standard.set(value, forKey: DefaultsKey.notchYieldsToSystem)
+                    }
+                Text(text.appleHint).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}

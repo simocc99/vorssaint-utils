@@ -1799,6 +1799,7 @@ def main():
           + "extension NotchVolumeFeedbackTests {\nfinal class Service: State {\n"
           + declaration(notch, "    private struct NativeVolumeKey {")
           + "private var pendingNativeVolumeKey: NativeVolumeKey?\n"
+          + "var volumesLeftToSystem = 0\nfunc leaveVolumeToSystemIsland() { volumesLeftToSystem += 1 }\n"
           + "".join(declaration(notch, prefix).replace("    private ", "    ", 1) for prefix in [
               "    private func bindVolumeEvents(", "    private func volumeChanged(",
               "    func noteNativeVolumeKey(", "    private func confirmsNativeVolumeKey(",

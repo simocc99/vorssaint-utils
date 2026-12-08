@@ -2128,6 +2128,14 @@ enum NotchTests {
                                       safeAreaTop: NotchPillPreview.safeAreaTop,
                                       cameraWidth: NotchPillPreview.cameraWidth, menuBarHeight: 24)
         suite.expect(previewed.hasPillCamera, "the preview's measurements read as a pill camera")
+        suite.expect(NotchSystemYield.leavesVolume(enabled: true, coversSystemIsland: true)
+                     && !NotchSystemYield.leavesVolume(enabled: true, coversSystemIsland: false)
+                     && !NotchSystemYield.leavesVolume(enabled: false, coversSystemIsland: true),
+                     "volume goes to the system's island only where that one can show it")
+        suite.expect(NotchSystemYield.leavesPower(enabled: true, coversSystemIsland: true, pluggedIn: true, low: false)
+                     && !NotchSystemYield.leavesPower(enabled: true, coversSystemIsland: true, pluggedIn: true, low: true)
+                     && !NotchSystemYield.leavesPower(enabled: true, coversSystemIsland: true, pluggedIn: false, low: false),
+                     "only plugging in is left to the system, never a low battery warning")
         var finger = NotchTouchState()
         finger.pointerMoved(at: 5)
         suite.expect(!finger.touching, "a pointer alone never reads as touch")

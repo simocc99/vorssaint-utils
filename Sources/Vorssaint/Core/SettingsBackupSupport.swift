@@ -109,6 +109,7 @@ enum SettingsBackupSupport {
         DefaultsKey.notchProfiles,
         DefaultsKey.notchTouchTargets,
         DefaultsKey.notchPillPreview,
+        DefaultsKey.notchYieldsToSystem,
         // Legacy island layouts stay restorable; absence selects the new layout.
         DefaultsKey.notchQuickAccessSide,
         DefaultsKey.notchQuickAccessSecond,
