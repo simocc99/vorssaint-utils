@@ -30,3 +30,35 @@ jobs:
 
       - name: Unit tests
         run: ./build.sh --test
+
+  app:
+    # A downloadable "Isola.app": the same code under its own name and icon,
+    # as TRADEMARKS.md asks of a modified build. Tests run in the job above.
+    name: Isola app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Give the build its own identity
+        run: |
+          swift Tools/MakeIsolaBrand.swift Resources/Brand
+          python3 Tools/personalize.py
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Selftest
+        run: ./build/Isola --selftest
+
+      - name: Zip the app
+        run: ditto -c -k --keepParent build/stage/Isola.app Isola.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Isola
+          path: Isola.zip
+          if-no-files-found: error
+          retention-days: 90
