@@ -183,3 +183,24 @@ struct NotchProfilesCard: View {
         }
     }
 }
+
+/// When the island's small buttons grow for a finger.
+struct NotchTouchCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @AppStorage(DefaultsKey.notchTouchTargets) private var mode = NotchTouchTargets.automatic.rawValue
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        SettingsCard(title: text.touch) {
+            Picker(text.touch, selection: $mode) {
+                Text(text.touchAutomatic).tag(NotchTouchTargets.automatic.rawValue)
+                Text(text.touchAlways).tag(NotchTouchTargets.always.rawValue)
+                Text(text.touchNever).tag(NotchTouchTargets.never.rawValue)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            Text(text.touchHint).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}

@@ -2120,6 +2120,19 @@ enum NotchTests {
 
     /// The user's own buttons and the saved arrangements of the island.
     static func personalButtonsAndProfiles(_ suite: TestSuite) {
+        var finger = NotchTouchState()
+        finger.pointerMoved(at: 5)
+        suite.expect(!finger.touching, "a pointer alone never reads as touch")
+        finger.touched(at: 10)
+        finger.pointerMoved(at: 10.2)
+        suite.expect(finger.touching, "the mouse events a tap also sends do not end touch")
+        finger.pointerMoved(at: 12)
+        suite.expect(!finger.touching, "moving the pointer afterwards ends touch")
+        suite.expect(NotchTouchTargets.automatic.enlarges(touching: true)
+                     && !NotchTouchTargets.automatic.enlarges(touching: false)
+                     && NotchTouchTargets.always.enlarges(touching: false)
+                     && !NotchTouchTargets.never.enlarges(touching: true),
+                     "buttons grow only while touching, unless the user asks otherwise")
         let links: [NotchCustomLink] = [.app(path: "/Applications/Mail.app"), .item(path: "/Users/a b/Documenti"),
                                         .web(address: "https://example.com/a:b"), .shortcut(name: "Luci: sala"),
                                         .profile(name: "Lavoro")]

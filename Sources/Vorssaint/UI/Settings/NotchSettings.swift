@@ -243,6 +243,7 @@ struct NotchSettings: View {
                 selectedModule = .controls; tab = .content
             }
             NotchProfilesCard()
+            NotchTouchCard()
             SettingsCard(title: text.size) {
                 HStack(spacing: 10) {
                     choice(text.compact, symbol: "rectangle.compress.vertical", selected: size == NotchSize.compact.rawValue) { size = NotchSize.compact.rawValue }

@@ -168,6 +168,14 @@ struct NotchIconButton: View {
     var selected = false
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var touch = NotchTouchInput.shared
+    @AppStorage(DefaultsKey.notchTouchTargets) private var touchTargets = NotchTouchTargets.automatic.rawValue
+
+    /// Under a finger the button grows, and its target reaches past the 28
+    /// points it takes in the layout; with a pointer nothing changes.
+    private var enlarged: Bool {
+        (NotchTouchTargets(rawValue: touchTargets) ?? .automatic).enlarges(touching: touch.touching)
+    }
 
     var body: some View {
         Button(action: action) {
@@ -179,9 +187,11 @@ struct NotchIconButton: View {
                 .frame(width: 28, height: 28)
                 .background(.white.opacity(selected ? 0.12 : 0),
                             in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous).inset(by: enlarged ? -5 : 0))
         }
         .buttonStyle(NotchButtonStyle(cornerRadius: 9))
+        .scaleEffect(enlarged ? 1.28 : 1)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.18), value: enlarged)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])

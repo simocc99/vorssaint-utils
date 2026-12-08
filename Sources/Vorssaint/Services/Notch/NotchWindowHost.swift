@@ -89,6 +89,7 @@ final class NotchWindowHost: NSObject, CAAnimationDelegate {
         // island's own Space, joined before it first shows, holds it in place.
         panel.collectionBehavior = NotchPanel.overlayCollectionBehavior
         panel.contentView = quickAccessContainer ?? canvas
+        NotchTouchInput.shared.watch(panel.contentView)
         panel.setFrame(pixelAligned(geometry.frame(for: size)), display: false)
         canvas.islandMinX = { [weak self] size in self?.islandMinX(size) }
         canvas.stageCentreX = { [weak self] in

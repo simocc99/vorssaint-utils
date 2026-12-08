@@ -23,6 +23,11 @@ struct NotchPersonalStrings {
     let apply: String
     let delete: String
     let full: String
+    let touch: String
+    let touchAutomatic: String
+    let touchAlways: String
+    let touchNever: String
+    let touchHint: String
 }
 
 extension FeatureStrings {
@@ -41,12 +46,16 @@ extension NotchPersonalStrings {
         icon: "Icon", originalIcon: "Original", profiles: "Island profiles",
         profilesHint: "Save how the island is arranged now, then switch back with one click, here or from a button you add to the island.",
         profileName: "Name, for example Work", save: "Save", apply: "Use", delete: "Delete",
-        full: "There is no room for another profile. Delete one first.")
+        full: "There is no room for another profile. Delete one first.",
+        touch: "Bigger buttons for touch", touchAutomatic: "When I touch", touchAlways: "Always", touchNever: "Never",
+        touchHint: "On a touchscreen the island’s small buttons grow while you use a finger. If they don’t, choose Always.")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
         icon: "Icona", originalIcon: "Originale", profiles: "Profili dell’isola",
         profilesHint: "Salva com’è disposta l’isola adesso e richiamala con un clic, da qui o da un pulsante che aggiungi sull’isola.",
         profileName: "Nome, per esempio Lavoro", save: "Salva", apply: "Usa", delete: "Elimina",
-        full: "Non c’è posto per un altro profilo. Eliminane prima uno.")
+        full: "Non c’è posto per un altro profilo. Eliminane prima uno.",
+        touch: "Pulsanti più grandi per il touch", touchAutomatic: "Quando tocco", touchAlways: "Sempre", touchNever: "Mai",
+        touchHint: "Sul touchscreen i pulsanti piccoli dell’isola si ingrandiscono mentre usi il dito. Se non succede, scegli Sempre.")
 }
