@@ -1727,7 +1727,7 @@ def main():
               "    private func item(withID id: UUID)", "    private func item(withID id: UUID,",
               "    func dragItemsForTile(", "    struct PreparedDrag", "    func prepareDrag(",
               "    private static func readDragFiles(", "    func finishPreparingDrag(",
-              "    func resolveActionFiles(", "    private var selectionOrEverything:", "    private func retireMissing(",
+              "    func resolveActionFiles(", "    private func retireMissing(",
               "    private static func actionLeaves(", "    func resolveTileMenu(", "    private func applyHealedFiles(",
               "    private static func resolvedBookmarkPath(",
               "    private static func resolutionCandidates(", "    private static func applying(",
