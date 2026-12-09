@@ -276,6 +276,7 @@ enum SettingsDirectory {
             .init([FeatureStrings.notchPersonal(language).schedule], notch: .layout),
             .init([FeatureStrings.notchPersonal(language).displays], notch: .layout),
             .init([FeatureStrings.notchPersonal(language).apps], notch: .layout),
+            .init([FeatureStrings.notchPersonal(language).power], notch: .layout, when: NotchPowerProfiles.hasBattery),
             .init([FeatureStrings.notchPersonal(language).profiles,
                    FeatureStrings.notchPersonal(language).touch], notch: .layout),
             .init([FeatureStrings.notchPersonal(language).preview], notch: .layout,

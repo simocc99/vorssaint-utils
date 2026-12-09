@@ -52,6 +52,10 @@ struct NotchPersonalStrings {
     let importProfiles: String
     let importFailed: String
     let nextProfile: String
+    let power: String
+    let powerPluggedIn: String
+    let powerOnBattery: String
+    let powerHint: String
     let imported: String
 }
 
@@ -86,7 +90,9 @@ extension NotchPersonalStrings {
         apps: "Profiles by app", appsAdd: "Choose an app…",
         appsHint: "The profile is applied when that app comes to the front. It stays when you leave the app.",
         exportProfiles: "Export…", importProfiles: "Import…",
-        importFailed: "That file is not a profiles file.", nextProfile: "Next profile", imported: "profiles added")
+        importFailed: "That file is not a profiles file.", nextProfile: "Next profile",
+        power: "Profiles by power", powerPluggedIn: "On the charger", powerOnBattery: "On battery",
+        powerHint: "The profile is applied as soon as you plug in or unplug the charger.", imported: "profiles added")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
@@ -108,5 +114,7 @@ extension NotchPersonalStrings {
         apps: "Profili per app", appsAdd: "Scegli un’app…",
         appsHint: "Il profilo si applica quando quell’app passa in primo piano. Resta anche quando esci dall’app.",
         exportProfiles: "Esporta…", importProfiles: "Importa…",
-        importFailed: "Quel file non contiene profili.", nextProfile: "Profilo successivo", imported: "profili aggiunti")
+        importFailed: "Quel file non contiene profili.", nextProfile: "Profilo successivo",
+        power: "Profili per alimentazione", powerPluggedIn: "Con il caricabatterie", powerOnBattery: "A batteria",
+        powerHint: "Il profilo si applica appena colleghi o scolleghi il caricabatterie.", imported: "profili aggiunti")
 }

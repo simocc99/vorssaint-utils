@@ -1015,6 +1015,7 @@ enum DefaultsKey {
     static let notchDisplayProfiles = "notchDisplayProfiles" // ["withMonitor": name, "alone": name]
     static let notchAppProfiles = "notchAppProfiles" // [[bundleID, appName, profile]]
     static let notchActiveProfile = "notchActiveProfile" // the profile applied last
+    static let notchPowerProfiles = "notchPowerProfiles" // ["pluggedIn": name, "onBattery": name]
     static let notchProfileSchedule = "notchProfileSchedule" // [[profile, start, end]], minutes after midnight
     static let notchYieldsToSystem = "notchYieldsToSystem" // absent means on
     static let notchQuickAccessSide = "notchQuickAccessSide"

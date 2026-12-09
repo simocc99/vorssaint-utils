@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Vorssaint
 
 import AppKit
+import IOKit.ps
 
 /// Profiles that switch themselves by the time of day, so the island is laid
 /// out for work in the morning and for the evening without a click.
@@ -230,5 +231,96 @@ final class NotchAppProfileWatcher {
             existing: NotchProfiles.names(in: defaults), lastApplied: lastApplied) else { return }
         lastApplied = name
         NotchProfiles.apply(name, in: defaults)
+    }
+}
+
+/// A profile for the charger plugged in and one for the battery.
+enum NotchPowerProfiles {
+    struct Choice: Equatable {
+        var pluggedIn: String?
+        var onBattery: String?
+    }
+
+    static func choice(in defaults: UserDefaults = .standard) -> Choice {
+        let stored = defaults.dictionary(forKey: DefaultsKey.notchPowerProfiles) as? [String: String] ?? [:]
+        return Choice(pluggedIn: stored["pluggedIn"], onBattery: stored["onBattery"])
+    }
+
+    static func save(_ choice: Choice, in defaults: UserDefaults = .standard) {
+        var stored: [String: String] = [:]
+        if let name = choice.pluggedIn { stored["pluggedIn"] = name }
+        if let name = choice.onBattery { stored["onBattery"] = name }
+        if stored.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchPowerProfiles) }
+        else { defaults.set(stored, forKey: DefaultsKey.notchPowerProfiles) }
+    }
+
+    /// Whether this Mac runs on a battery of its own at all.
+    static var hasBattery: Bool {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let list = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return false }
+        return list.contains { source in
+            let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any]
+            return description?[kIOPSTypeKey] as? String == kIOPSInternalBatteryType
+        }
+    }
+
+    static var isPluggedIn: Bool {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else { return false }
+        return IOPSGetProvidingPowerSourceType(info)?.takeRetainedValue() as String? == kIOPSACPowerValue
+    }
+
+    static func profile(pluggedIn: Bool, choice: Choice, existing: [String]) -> String? {
+        let name = pluggedIn ? choice.pluggedIn : choice.onBattery
+        return name.flatMap { existing.contains($0) ? $0 : nil }
+    }
+
+    /// Only a change of source is news, not every battery percentage.
+    static func change(from previous: Bool?, to current: Bool) -> Bool? {
+        previous != current ? current : nil
+    }
+}
+
+/// Watches the power source on a Mac with a battery.
+final class NotchPowerProfileWatcher {
+    static let shared = NotchPowerProfileWatcher()
+    private var source: CFRunLoopSource?
+    private var lastPluggedIn: Bool?
+
+    func sync(defaults: UserDefaults = .standard) {
+        let choice = NotchPowerProfiles.choice(in: defaults)
+        guard NotchPowerProfiles.hasBattery, choice.pluggedIn != nil || choice.onBattery != nil else {
+            stop()
+            return
+        }
+        guard source == nil else { return }
+        let callback: IOPowerSourceCallbackType = { context in
+            guard let context else { return }
+            Unmanaged<NotchPowerProfileWatcher>.fromOpaque(context).takeUnretainedValue().sourceChanged()
+        }
+        guard let created = IOPSNotificationCreateRunLoopSource(
+            callback, Unmanaged.passUnretained(self).toOpaque())?.takeRetainedValue() else { return }
+        source = created
+        CFRunLoopAddSource(CFRunLoopGetMain(), created, .commonModes)
+        lastPluggedIn = NotchPowerProfiles.isPluggedIn
+    }
+
+    func stop() {
+        if let source {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+            CFRunLoopSourceInvalidate(source)
+        }
+        source = nil
+        lastPluggedIn = nil
+    }
+
+    private func sourceChanged(defaults: UserDefaults = .standard) {
+        let pluggedIn = NotchPowerProfiles.isPluggedIn
+        guard let now = NotchPowerProfiles.change(from: lastPluggedIn, to: pluggedIn) else { return }
+        lastPluggedIn = now
+        if let name = NotchPowerProfiles.profile(
+            pluggedIn: now, choice: NotchPowerProfiles.choice(in: defaults),
+            existing: NotchProfiles.names(in: defaults)) {
+            NotchProfiles.apply(name, in: defaults)
+        }
     }
 }

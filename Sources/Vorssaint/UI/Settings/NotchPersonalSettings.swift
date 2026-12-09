@@ -462,3 +462,37 @@ struct NotchAppProfilesCard: View {
         }
     }
 }
+
+/// Which profile belongs to the charger and which to the battery.
+struct NotchPowerProfilesCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var choice = NotchPowerProfiles.choice()
+    @State private var names = NotchProfiles.names()
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        if NotchPowerProfiles.hasBattery {
+            SettingsCard(title: text.power) {
+                row(text.powerPluggedIn, \.pluggedIn)
+                row(text.powerOnBattery, \.onBattery)
+                Text(text.powerHint).font(.caption).foregroundStyle(.secondary)
+            }
+            .onAppear { names = NotchProfiles.names(); choice = NotchPowerProfiles.choice() }
+        }
+    }
+
+    private func row(_ title: String, _ path: WritableKeyPath<NotchPowerProfiles.Choice, String?>) -> some View {
+        Picker(title, selection: Binding(
+            get: { choice[keyPath: path] ?? "" },
+            set: {
+                choice[keyPath: path] = $0.isEmpty ? nil : $0
+                NotchPowerProfiles.save(choice)
+                NotchPowerProfileWatcher.shared.sync()
+            })) {
+            Text(FeatureStrings.notchPersonal(l10n.language).displaysNone).tag("")
+            ForEach(names, id: \.self) { Text($0).tag($0) }
+        }
+        .disabled(names.isEmpty)
+    }
+}

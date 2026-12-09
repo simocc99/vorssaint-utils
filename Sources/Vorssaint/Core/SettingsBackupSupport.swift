@@ -110,6 +110,7 @@ enum SettingsBackupSupport {
         DefaultsKey.notchTouchTargets,
         DefaultsKey.notchPillPreview,
         DefaultsKey.notchProfileSchedule,
+        DefaultsKey.notchPowerProfiles,
         DefaultsKey.notchActiveProfile,
         DefaultsKey.notchAppProfiles,
         DefaultsKey.notchDisplayProfiles,

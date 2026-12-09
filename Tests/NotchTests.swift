@@ -2177,6 +2177,15 @@ enum NotchTests {
                      "a time window can be kept to some days of the week")
         NotchProfileSchedule.save(weekdayRule, in: scheduleDefaults)
         suite.expect(NotchProfileSchedule.rules(in: scheduleDefaults) == weekdayRule, "the days of a rule come back as saved")
+        let power = NotchPowerProfiles.Choice(pluggedIn: "Work", onBattery: "Night")
+        suite.expect(NotchPowerProfiles.profile(pluggedIn: true, choice: power, existing: have) == "Work"
+                     && NotchPowerProfiles.profile(pluggedIn: false, choice: power, existing: have) == "Night"
+                     && NotchPowerProfiles.profile(pluggedIn: true, choice: .init(pluggedIn: "Gone", onBattery: nil), existing: have) == nil
+                     && NotchPowerProfiles.change(from: true, to: true) == nil
+                     && NotchPowerProfiles.change(from: nil, to: false) == false,
+                     "a profile for the charger and one for the battery, applied only when the source changes")
+        NotchPowerProfiles.save(power, in: scheduleDefaults)
+        suite.expect(NotchPowerProfiles.choice(in: scheduleDefaults) == power, "the power profiles come back as saved")
         let appRules = [NotchAppProfiles.Rule(bundleID: "com.apple.dt.Xcode", appName: "Xcode", profile: "Work"),
                         NotchAppProfiles.Rule(bundleID: "com.example.gone", appName: "Gone", profile: "Missing")]
         func appProfile(_ id: String?, last: String? = nil) -> String? {
