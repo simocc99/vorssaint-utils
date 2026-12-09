@@ -2019,6 +2019,7 @@ def main():
     write("NotchMirrors.swift", "import AppKit\nextension NotchMirrorContract {\nfinal class Panel: PanelState {\n"
           + declaration(canvas, "    func setPresentationLevel(")
           + declaration(canvas, "    override func orderFrontRegardless(")
+            .replace("guard !withheldForSystemIsland else { return }", "")
           # Run the panel's ordering policy around a test responder. Scrolling
           # and text selection have their own production responder-chain tests.
           + declaration(canvas, "    override func sendEvent(").split("        if event.type == .scrollWheel,")[0]

@@ -278,7 +278,7 @@ enum SettingsDirectory {
             .init([FeatureStrings.notchPersonal(language).preview], notch: .layout,
                   when: !state.hardware.notchedDisplay),
             .init([FeatureStrings.notchPersonal(language).apple], notch: .layout,
-                  when: state.hardware.notchedDisplay),
+                  when: NotchSystemYield.hasPillDisplay),
             .init([notch.width, notch.maximumHeight], notch: .layout, when: state.customSize),
             .init([notch.cameraFit, notch.hideMenuBarGap, notch.width, notch.height],
                   notch: .layout, when: state.hardware.notchedDisplay),

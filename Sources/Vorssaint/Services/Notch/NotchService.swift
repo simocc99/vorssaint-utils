@@ -1425,6 +1425,7 @@ final class NotchService: ObservableObject {
         NotchWatchService.shared.stop()
         NotchMicrophoneActivity.shared.stop()
         systemYieldWork?.cancel(); systemYieldWork = nil
+        windowHost?.setWithheldForSystemIsland(false, restore: false)
         let cancelCapture = captureControlsCancel
         endCaptureControls()
         cancelCapture?()
@@ -4586,21 +4587,23 @@ final class NotchService: ObservableObject {
     private func leaveVolumeToSystemIsland() {
         guard !expanded, NotchSystemYield.leavesVolume(
             enabled: NotchSystemYield.isOn(), coversSystemIsland: standsOverSystemIsland) else { return }
-        yieldToSystemIsland()
+        yieldToSystemIsland(for: NotchSystemYield.volumeDuration)
     }
 
     /// Another press while stepped aside starts the wait again.
-    private func yieldToSystemIsland() {
+    private func yieldToSystemIsland(for duration: TimeInterval) {
         systemYieldWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.systemYieldWork = nil
-            guard self.running, !self.suspended else { return }
+            let presents = self.running && !self.suspended
+            self.windowHost?.setWithheldForSystemIsland(false, restore: presents)
+            guard presents else { return }
             self.refreshPresentation()
         }
         systemYieldWork = work
-        windowHost?.setCoversSystemIsland(false)
-        DispatchQueue.main.asyncAfter(deadline: .now() + NotchSystemYield.duration, execute: work)
+        windowHost?.setWithheldForSystemIsland(true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
     }
 
     private var previewsPill: Bool {
@@ -5356,7 +5359,7 @@ final class NotchService: ObservableObject {
         let reaction = NotchMascotSupport.powerReaction(pluggedIn: pluggedIn, charged: charged, low: low)
         if NotchSystemYield.leavesPower(enabled: NotchSystemYield.isOn(), coversSystemIsland: standsOverSystemIsland,
                                         pluggedIn: pluggedIn, low: low) {
-            yieldToSystemIsland()
+            yieldToSystemIsland(for: NotchSystemYield.chargingDuration)
             return
         }
         show(NotchNotice(event: .battery, title: title,

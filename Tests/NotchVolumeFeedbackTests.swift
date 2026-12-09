@@ -345,6 +345,8 @@ enum NotchVolumeFeedbackTests {
         drain()
         suite.expect(native.presented.isEmpty,
                      "a delayed one-percent key step is left to macOS's own HUD, and the adaptive ramp stays quiet")
+        suite.expect(native.volumesLeftToSystem == 1,
+                     "the press macOS answered lets the island step aside, once")
         ProcessInfo.processInfo.systemUptime += 5
         usb.systemOutputVolume = 0.47 + 1.0 / 16
         drain()

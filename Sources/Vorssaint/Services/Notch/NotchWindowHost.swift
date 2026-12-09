@@ -794,6 +794,17 @@ final class NotchWindowHost: NSObject, CAAnimationDelegate {
 
     /// Joins the Space the system draws its own island in, over it, or
     /// leaves it, where native menus and dialogs order above the island.
+    /// Takes the window off the screen while the system's island shows
+    /// something. Hiding it follows Adam Kadhim's fix, where leaving the
+    /// system's Space alone was not enough.
+    /// `restore` is false when the island must stay away anyway, as on a
+    /// locked screen or while it is being torn down.
+    func setWithheldForSystemIsland(_ withheld: Bool, restore: Bool = true) {
+        if withheld { systemIslandSpace.leave() }
+        if !restore { panel.forgetWithheldVisibility() }
+        panel.withheldForSystemIsland = withheld
+    }
+
     func setCoversSystemIsland(_ covers: Bool) {
         guard covers else { systemIslandSpace.leave(); return }
         systemIslandSpace.join(panel, screen: currentGeometry.screen)
@@ -1079,7 +1090,26 @@ final class NotchPanel: NSPanel, NotchWaveHold, ShelfPresentationWindow {
         if level == Self.restingLevel, isVisible { orderBack(nil) }
     }
 
+    // Ordering out once is not enough: a queued relocation or frame change
+    // can order the panel back in.
+    var withheldForSystemIsland = false {
+        didSet {
+            guard withheldForSystemIsland != oldValue else { return }
+            if !withheldForSystemIsland { if wasVisibleWhenWithheld { orderFrontRegardless() }; return }
+            wasVisibleWhenWithheld = isVisible
+            if isVisible { orderOut(nil) }
+        }
+    }
+    private var wasVisibleWhenWithheld = false
+    func forgetWithheldVisibility() { wasVisibleWhenWithheld = false }
+
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
+        guard place == .out || !withheldForSystemIsland else { return }
+        super.order(place, relativeTo: otherWin)
+    }
+
     override func orderFrontRegardless() {
+        guard !withheldForSystemIsland else { return }
         if level == Self.restingLevel {
             super.order(.below, relativeTo: 0)
         } else {

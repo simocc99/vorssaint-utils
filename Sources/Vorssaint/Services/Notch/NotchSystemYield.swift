@@ -6,8 +6,9 @@ import AppKit
 /// Around a pill camera macOS shows volume and charging in its own island,
 /// which this one covers. For those moments this island steps out of the way.
 enum NotchSystemYield {
-    /// About as long as macOS keeps its own indicator up.
-    static let duration: TimeInterval = 3
+    /// About as long as macOS keeps each indicator up, fade included.
+    static let volumeDuration: TimeInterval = 2.5
+    static let chargingDuration: TimeInterval = 5
 
     static func isOn(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: DefaultsKey.notchYieldsToSystem) == nil
