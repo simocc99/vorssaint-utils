@@ -243,3 +243,98 @@ struct NotchAppleIslandCard: View {
         }
     }
 }
+
+/// Time windows for the saved profiles.
+struct NotchProfileScheduleCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var rules = NotchProfileSchedule.rules()
+    @State private var names = NotchProfiles.names()
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        SettingsCard(title: text.schedule) {
+            if names.isEmpty && rules.isEmpty {
+                Text(text.scheduleNeedsProfile).font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(rules.indices, id: \.self) { index in
+                HStack {
+                    Picker("", selection: binding(index, \.profile)) {
+                        ForEach(names, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden().frame(maxWidth: 150)
+                    Text(text.scheduleFrom).foregroundStyle(.secondary)
+                    DatePicker("", selection: time(index, \.start), displayedComponents: .hourAndMinute).labelsHidden()
+                    Text(text.scheduleTo).foregroundStyle(.secondary)
+                    DatePicker("", selection: time(index, \.end), displayedComponents: .hourAndMinute).labelsHidden()
+                    Spacer()
+                    Button(role: .destructive) { rules.remove(at: index); store() } label: { Image(systemName: "minus.circle") }
+                        .buttonStyle(.borderless)
+                }
+            }
+            Button(text.scheduleAdd) {
+                guard let first = names.first else { return }
+                rules.append(.init(profile: first, start: 9 * 60, end: 18 * 60))
+                store()
+            }
+            .disabled(names.isEmpty || rules.count >= NotchProfileSchedule.maximumRules)
+            Text(text.scheduleHint).font(.caption).foregroundStyle(.secondary)
+        }
+        .onAppear { names = NotchProfiles.names(); rules = NotchProfileSchedule.rules() }
+    }
+
+    private func store() {
+        NotchProfileSchedule.save(rules)
+        NotchProfileScheduler.shared.sync()
+    }
+
+    private func binding(_ index: Int, _ path: WritableKeyPath<NotchProfileSchedule.Rule, String>) -> Binding<String> {
+        Binding(get: { rules.indices.contains(index) ? rules[index][keyPath: path] : "" },
+                set: { guard rules.indices.contains(index) else { return }
+                       rules[index][keyPath: path] = $0; store() })
+    }
+
+    private func time(_ index: Int, _ path: WritableKeyPath<NotchProfileSchedule.Rule, Int>) -> Binding<Date> {
+        Binding(get: {
+            let minutes = rules.indices.contains(index) ? rules[index][keyPath: path] : 0
+            return Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date()
+        }, set: {
+            guard rules.indices.contains(index) else { return }
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
+            rules[index][keyPath: path] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            store()
+        })
+    }
+}
+
+/// Which profile belongs to the MacBook alone and which to a monitor attached.
+struct NotchDisplayProfilesCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var choice = NotchDisplayProfiles.choice()
+    @State private var names = NotchProfiles.names()
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        SettingsCard(title: text.displays) {
+            row(text.displaysWithMonitor, \.withMonitor)
+            row(text.displaysAlone, \.alone)
+            Text(text.displaysHint).font(.caption).foregroundStyle(.secondary)
+        }
+        .onAppear { names = NotchProfiles.names(); choice = NotchDisplayProfiles.choice() }
+    }
+
+    private func row(_ title: String, _ path: WritableKeyPath<NotchDisplayProfiles.Choice, String?>) -> some View {
+        Picker(title, selection: Binding(
+            get: { choice[keyPath: path] ?? "" },
+            set: {
+                choice[keyPath: path] = $0.isEmpty ? nil : $0
+                NotchDisplayProfiles.save(choice)
+                NotchDisplayProfileWatcher.shared.sync()
+            })) {
+            Text(text.displaysNone).tag("")
+            ForEach(names, id: \.self) { Text($0).tag($0) }
+        }
+        .disabled(names.isEmpty)
+    }
+}

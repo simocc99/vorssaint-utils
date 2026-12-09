@@ -243,6 +243,8 @@ struct NotchSettings: View {
                 selectedModule = .controls; tab = .content
             }
             NotchProfilesCard()
+            NotchProfileScheduleCard()
+            NotchDisplayProfilesCard()
             NotchTouchCard()
             NotchPillPreviewCard()
             NotchAppleIslandCard()

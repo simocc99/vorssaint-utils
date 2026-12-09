@@ -1295,6 +1295,8 @@ final class NotchService: ObservableObject {
     func syncWithPreferences() {
         preferenceSyncWork?.cancel(); preferenceSyncWork = nil
         guard NotchSupport.isEnabled() else { stop(); return }
+        NotchProfileScheduler.shared.sync()
+        NotchDisplayProfileWatcher.shared.sync()
         if !running {
             running = true
             installObservers()
@@ -1425,6 +1427,8 @@ final class NotchService: ObservableObject {
         NotchWatchService.shared.stop()
         NotchMicrophoneActivity.shared.stop()
         systemYieldWork?.cancel(); systemYieldWork = nil
+        NotchProfileScheduler.shared.stop()
+        NotchDisplayProfileWatcher.shared.stop()
         windowHost?.setWithheldForSystemIsland(false, restore: false)
         let cancelCapture = captureControlsCancel
         endCaptureControls()

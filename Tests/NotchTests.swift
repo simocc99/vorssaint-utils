@@ -2136,6 +2136,40 @@ enum NotchTests {
                      && !NotchSystemYield.leavesPower(enabled: true, coversSystemIsland: true, pluggedIn: true, low: true)
                      && !NotchSystemYield.leavesPower(enabled: true, coversSystemIsland: true, pluggedIn: false, low: false),
                      "only plugging in is left to the system, never a low battery warning")
+        let cal = Calendar(identifier: .gregorian)
+        func at(_ hour: Int, _ minute: Int = 0) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: hour, minute: minute))!
+        }
+        let rules = [NotchProfileSchedule.Rule(profile: "Work", start: 9 * 60, end: 18 * 60),
+                     NotchProfileSchedule.Rule(profile: "Night", start: 22 * 60, end: 6 * 60),
+                     NotchProfileSchedule.Rule(profile: "Gone", start: 7 * 60, end: 8 * 60)]
+        let have = ["Work", "Night"]
+        func active(_ date: Date) -> String? {
+            NotchProfileSchedule.activeProfile(at: date, rules: rules, existing: have, calendar: cal)
+        }
+        suite.expect(active(at(9)) == "Work" && active(at(17, 59)) == "Work" && active(at(18)) == nil,
+                     "a time window includes its start and stops at its end")
+        suite.expect(active(at(23)) == "Night" && active(at(3)) == "Night" && active(at(6)) == nil,
+                     "a window may run past midnight")
+        suite.expect(active(at(7, 30)) == nil, "a window for a deleted profile is skipped")
+        suite.expect(NotchProfileSchedule.change(from: "Work", to: "Work") == nil
+                     && NotchProfileSchedule.change(from: "Work", to: nil) == nil
+                     && NotchProfileSchedule.change(from: nil, to: "Night") == "Night",
+                     "a profile applies only as its window begins, never again while it lasts")
+        let scheduleDefaults = UserDefaults(suiteName: "com.vorssaint.tests.notch-schedule")!
+        scheduleDefaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-schedule")
+        NotchProfileSchedule.save(rules + rules, in: scheduleDefaults)
+        suite.expect(NotchProfileSchedule.rules(in: scheduleDefaults) == Array((rules + rules).prefix(NotchProfileSchedule.maximumRules)),
+                     "the rules come back as they were saved, up to the limit")
+        let pair = NotchDisplayProfiles.Choice(withMonitor: "Work", alone: "Gone")
+        suite.expect(NotchDisplayProfiles.profile(displayCount: 2, choice: pair, existing: have) == "Work"
+                     && NotchDisplayProfiles.profile(displayCount: 1, choice: pair, existing: have) == nil
+                     && NotchDisplayProfiles.profile(displayCount: 1, choice: .init(withMonitor: nil, alone: "Night"),
+                                                     existing: have) == "Night",
+                     "one profile for a monitor attached, one for the MacBook alone, none if deleted or unset")
+        NotchDisplayProfiles.save(pair, in: scheduleDefaults)
+        suite.expect(NotchDisplayProfiles.choice(in: scheduleDefaults) == pair, "the display profiles come back as saved")
+        scheduleDefaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-schedule")
         var finger = NotchTouchState()
         finger.pointerMoved(at: 5)
         suite.expect(!finger.touching, "a pointer alone never reads as touch")

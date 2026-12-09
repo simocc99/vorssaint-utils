@@ -34,6 +34,17 @@ struct NotchPersonalStrings {
     let apple: String
     let appleToggle: String
     let appleHint: String
+    let schedule: String
+    let scheduleHint: String
+    let scheduleFrom: String
+    let scheduleTo: String
+    let scheduleAdd: String
+    let scheduleNeedsProfile: String
+    let displays: String
+    let displaysWithMonitor: String
+    let displaysAlone: String
+    let displaysNone: String
+    let displaysHint: String
 }
 
 extension FeatureStrings {
@@ -58,7 +69,12 @@ extension NotchPersonalStrings {
         preview: "MacBook OLED preview", previewToggle: "Draw the island as a pill",
         previewHint: "Shows the shape it takes around the pill camera. It imitates only the screen: Apple’s own island and touch are not simulated.",
         apple: "Apple’s island", appleToggle: "Leave volume and charging to it",
-        appleHint: "For a few seconds this island steps aside, so the system’s indicator shows.")
+        appleHint: "For a few seconds this island steps aside, so the system’s indicator shows.",
+        schedule: "Profiles by time", scheduleHint: "A profile is applied when its time window begins. What you change by hand stays until the next window begins.",
+        scheduleFrom: "From", scheduleTo: "to", scheduleAdd: "Add a time window",
+        scheduleNeedsProfile: "Save a profile first, then give it a time window.",
+        displays: "Profiles by display", displaysWithMonitor: "With a monitor attached", displaysAlone: "MacBook alone",
+        displaysNone: "None", displaysHint: "The profile is applied as soon as you attach or remove a monitor.")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
@@ -71,5 +87,10 @@ extension NotchPersonalStrings {
         preview: "Anteprima MacBook OLED", previewToggle: "Disegna l’isola a pillola",
         previewHint: "Mostra la forma che prende attorno alla fotocamera a pillola. Imita solo lo schermo: l’isola di Apple e il touch non sono simulati.",
         apple: "Isola di Apple", appleToggle: "Lascia a lei volume e ricarica",
-        appleHint: "Per qualche secondo questa isola si fa da parte, così si vede l’indicatore di sistema.")
+        appleHint: "Per qualche secondo questa isola si fa da parte, così si vede l’indicatore di sistema.",
+        schedule: "Profili a orario", scheduleHint: "Un profilo si applica quando inizia la sua fascia oraria. Quello che cambi a mano resta fino all’inizio della fascia successiva.",
+        scheduleFrom: "Dalle", scheduleTo: "alle", scheduleAdd: "Aggiungi una fascia oraria",
+        scheduleNeedsProfile: "Prima salva un profilo, poi dagli una fascia oraria.",
+        displays: "Profili per schermo", displaysWithMonitor: "Con un monitor collegato", displaysAlone: "MacBook da solo",
+        displaysNone: "Nessuno", displaysHint: "Il profilo si applica appena colleghi o scolleghi un monitor.")
 }
