@@ -1481,6 +1481,7 @@ enum NotchQuickAction: Hashable, Identifiable {
         case .control(let item): return item.isAvailable(in: defaults)
         // A button for a deleted profile waits, hidden, for one of that name.
         case .custom(.profile(let name)): return NotchProfiles.names(in: defaults).contains(name)
+        case .custom(.nextProfile): return NotchProfiles.names(in: defaults).count > 1
         default: return true
         }
     }

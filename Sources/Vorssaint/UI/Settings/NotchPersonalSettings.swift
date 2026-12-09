@@ -40,6 +40,18 @@ struct NotchPersonalChooser: View {
             }
             .controlSize(.small)
             let profiles = NotchProfiles.names()
+            if profiles.count > 1 {
+                let next = NotchQuickAction.custom(.nextProfile)
+                Button { choose(next) } label: {
+                    Label(text.nextProfile, systemImage: next.symbol)
+                        .font(.system(size: 11)).lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .background(selected == next ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.07),
+                                    in: RoundedRectangle(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+            }
             if !profiles.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                     ForEach(profiles, id: \.self) { name in

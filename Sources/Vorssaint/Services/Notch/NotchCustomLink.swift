@@ -13,6 +13,8 @@ enum NotchCustomLink: Hashable {
     case web(address: String)
     case shortcut(name: String)
     case profile(name: String)
+    /// One button that steps through the saved profiles in turn.
+    case nextProfile
 
     static let prefix = "my."
     /// Long enough for any real path or address, short enough that twelve
@@ -26,6 +28,7 @@ enum NotchCustomLink: Hashable {
         case .web: return "web"
         case .shortcut: return "shortcut"
         case .profile: return "profile"
+        case .nextProfile: return "cycle"
         }
     }
 
@@ -34,6 +37,7 @@ enum NotchCustomLink: Hashable {
         case .app(let path), .item(let path): return path
         case .web(let address): return address
         case .shortcut(let name), .profile(let name): return name
+        case .nextProfile: return "next"
         }
     }
 
@@ -51,6 +55,7 @@ enum NotchCustomLink: Hashable {
         case "web" where Self.webAddress(value) == value: self = .web(address: value)
         case "shortcut": self = .shortcut(name: value)
         case "profile": self = .profile(name: value)
+        case "cycle" where value == "next": self = .nextProfile
         default: return nil
         }
     }
@@ -86,7 +91,7 @@ enum NotchCustomLink: Hashable {
             parts.host = "run-shortcut"
             parts.queryItems = [URLQueryItem(name: "name", value: name)]
             return parts.url
-        case .profile:
+        case .profile, .nextProfile:
             return nil
         }
     }
@@ -98,6 +103,7 @@ enum NotchCustomLink: Hashable {
         case .web: return "globe"
         case .shortcut: return "wand.and.rays"
         case .profile: return "person.crop.rectangle.stack"
+        case .nextProfile: return "arrow.triangle.2.circlepath"
         }
     }
 
@@ -113,6 +119,8 @@ enum NotchCustomLink: Hashable {
             return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
         case .shortcut(let name), .profile(let name):
             return name
+        case .nextProfile:
+            return FeatureStrings.notchPersonal(L10n.shared.language).nextProfile
         }
     }
 

@@ -2179,6 +2179,19 @@ enum NotchTests {
                      "an app's profile applies as it comes to the front, once, and only while that profile is saved")
         NotchAppProfiles.save(appRules, in: scheduleDefaults)
         suite.expect(NotchAppProfiles.rules(in: scheduleDefaults) == appRules, "the app profiles come back as saved")
+        suite.expect(NotchProfiles.following(nil, in: ["A", "B", "C"]) == "A"
+                     && NotchProfiles.following("A", in: ["A", "B", "C"]) == "B"
+                     && NotchProfiles.following("C", in: ["A", "B", "C"]) == "A"
+                     && NotchProfiles.following("Gone", in: ["A", "B"]) == "A"
+                     && NotchProfiles.following("A", in: []) == nil,
+                     "the next-profile button steps through the names and wraps around")
+        suite.expect(NotchCustomLink(id: NotchCustomLink.nextProfile.id) == .nextProfile
+                     && NotchQuickAction(id: NotchQuickAction.custom(.nextProfile).id) == .custom(.nextProfile),
+                     "the next-profile button is kept in the saved layout like any other")
+        suite.expect(NotchQuickAction.custom(.nextProfile).switchesProfiles
+                     && NotchQuickAction.custom(.profile(name: "A")).switchesProfiles
+                     && !NotchQuickAction.pin.switchesProfiles,
+                     "both kinds of profile button stay on the island when a profile is applied")
         let fileDomain = "com.vorssaint.tests.notch-schedule-file"
         let fileDefaults = UserDefaults(suiteName: fileDomain)!
         fileDefaults.removePersistentDomain(forName: fileDomain)

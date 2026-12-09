@@ -67,6 +67,7 @@ enum NotchProfiles {
             }
         }
         keepSwitches(from: before, in: defaults)
+        defaults.set(name, forKey: DefaultsKey.notchActiveProfile)
         return true
     }
 
@@ -77,7 +78,7 @@ enum NotchProfiles {
         var layout = NotchQuickAccessConfiguration.stored(in: defaults)
         var changed = false
         for button in before.buttons {
-            guard case .custom(.profile)? = button.action,
+            guard button.action?.switchesProfiles == true,
                   !layout.buttons.contains(where: { $0.actionID == button.actionID }),
                   let side = ([button.side] + NotchQuickAccessSide.allCases).first(where: { layout.hasRoom(on: $0) })
             else { continue }
@@ -90,10 +91,36 @@ enum NotchProfiles {
         if changed { defaults.set(layout.encoded, forKey: DefaultsKey.notchQuickAccessLayout) }
     }
 
+    /// The profile after this one in name order, and the first after the last.
+    static func following(_ current: String?, in names: [String]) -> String? {
+        guard !names.isEmpty else { return nil }
+        guard let current, let index = names.firstIndex(of: current) else { return names.first }
+        return names[(index + 1) % names.count]
+    }
+
+    @discardableResult
+    static func applyNext(in defaults: UserDefaults = .standard) -> Bool {
+        guard let name = following(defaults.string(forKey: DefaultsKey.notchActiveProfile),
+                                   in: names(in: defaults)) else { return false }
+        return apply(name, in: defaults)
+    }
+
     static func delete(_ name: String, in defaults: UserDefaults = .standard) {
         var profiles = all(in: defaults)
         profiles[name] = nil
         defaults.set(profiles, forKey: DefaultsKey.notchProfiles)
+    }
+}
+
+extension NotchQuickAction {
+    var switchesProfiles: Bool {
+        if case .custom(let link) = self {
+            switch link {
+            case .profile, .nextProfile: return true
+            default: return false
+            }
+        }
+        return false
     }
 }
 
