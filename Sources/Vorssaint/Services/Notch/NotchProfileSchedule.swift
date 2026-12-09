@@ -13,8 +13,11 @@ enum NotchProfileSchedule {
         /// Minutes after midnight. A window may run past midnight.
         var start: Int
         var end: Int
+        /// Calendar weekdays, 1 is Sunday. All of them by default.
+        var days: Set<Int> = Set(1...7)
 
-        func contains(minute: Int) -> Bool {
+        func contains(minute: Int, weekday: Int = 1) -> Bool {
+            guard days.contains(weekday) else { return false }
             if start == end { return false }
             return start < end ? (start..<end).contains(minute) : (minute >= start || minute < end)
         }
@@ -27,13 +30,15 @@ enum NotchProfileSchedule {
         return stored.compactMap { entry in
             guard let profile = entry["profile"] as? String, !profile.isEmpty,
                   let start = entry["start"] as? Int, let end = entry["end"] as? Int else { return nil }
-            return Rule(profile: profile, start: clamp(start), end: clamp(end))
+            let days = (entry["days"] as? [Int]).map { Set($0.filter { (1...7).contains($0) }) } ?? Set(1...7)
+            return Rule(profile: profile, start: clamp(start), end: clamp(end), days: days)
         }
     }
 
     static func save(_ rules: [Rule], in defaults: UserDefaults = .standard) {
         let entries = rules.prefix(maximumRules).map {
-            ["profile": $0.profile, "start": clamp($0.start), "end": clamp($0.end)] as [String: Any]
+            ["profile": $0.profile, "start": clamp($0.start), "end": clamp($0.end),
+             "days": $0.days.sorted()] as [String: Any]
         }
         if entries.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchProfileSchedule) }
         else { defaults.set(entries, forKey: DefaultsKey.notchProfileSchedule) }
@@ -43,9 +48,11 @@ enum NotchProfileSchedule {
     /// windows overlap; a rule for a profile that was deleted is skipped.
     static func activeProfile(at date: Date, rules: [Rule], existing: [String],
                               calendar: Calendar = .current) -> String? {
-        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        let parts = calendar.dateComponents([.hour, .minute, .weekday], from: date)
         let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-        return rules.first { existing.contains($0.profile) && $0.contains(minute: minute) }?.profile
+        let weekday = parts.weekday ?? 1
+        // The weekday is today's, so a window past midnight follows the day it is in.
+        return rules.first { existing.contains($0.profile) && $0.contains(minute: minute, weekday: weekday) }?.profile
     }
 
     /// Whether the clock just moved into a different window. Only a change

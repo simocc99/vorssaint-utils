@@ -2169,6 +2169,14 @@ enum NotchTests {
                      "one profile for a monitor attached, one for the MacBook alone, none if deleted or unset")
         NotchDisplayProfiles.save(pair, in: scheduleDefaults)
         suite.expect(NotchDisplayProfiles.choice(in: scheduleDefaults) == pair, "the display profiles come back as saved")
+        let weekdayRule = [NotchProfileSchedule.Rule(profile: "Work", start: 9 * 60, end: 18 * 60, days: [2, 3, 4, 5, 6])]
+        // 9 December 2026 is a Wednesday (4); the 12th is a Saturday (7).
+        func weekday(_ day: Int) -> Date { cal.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 10))! }
+        suite.expect(NotchProfileSchedule.activeProfile(at: weekday(9), rules: weekdayRule, existing: have, calendar: cal) == "Work"
+                     && NotchProfileSchedule.activeProfile(at: weekday(12), rules: weekdayRule, existing: have, calendar: cal) == nil,
+                     "a time window can be kept to some days of the week")
+        NotchProfileSchedule.save(weekdayRule, in: scheduleDefaults)
+        suite.expect(NotchProfileSchedule.rules(in: scheduleDefaults) == weekdayRule, "the days of a rule come back as saved")
         let appRules = [NotchAppProfiles.Rule(bundleID: "com.apple.dt.Xcode", appName: "Xcode", profile: "Work"),
                         NotchAppProfiles.Rule(bundleID: "com.example.gone", appName: "Gone", profile: "Missing")]
         func appProfile(_ id: String?, last: String? = nil) -> String? {

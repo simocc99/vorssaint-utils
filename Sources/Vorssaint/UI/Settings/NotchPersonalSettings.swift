@@ -313,6 +313,15 @@ struct NotchProfileScheduleCard: View {
                     Button(role: .destructive) { rules.remove(at: index); store() } label: { Image(systemName: "minus.circle") }
                         .buttonStyle(.borderless)
                 }
+                HStack(spacing: 4) {
+                    ForEach(weekdayOrder, id: \.self) { day in
+                        let on = rules.indices.contains(index) && rules[index].days.contains(day)
+                        Button(Calendar.current.veryShortWeekdaySymbols[day - 1]) { toggle(day, at: index) }
+                            .buttonStyle(.bordered)
+                            .tint(on ? .accentColor : .secondary)
+                            .controlSize(.small)
+                    }
+                }
             }
             Button(text.scheduleAdd) {
                 guard let first = names.first else { return }
@@ -323,6 +332,23 @@ struct NotchProfileScheduleCard: View {
             Text(text.scheduleHint).font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { names = NotchProfiles.names(); rules = NotchProfileSchedule.rules() }
+    }
+
+    /// Starts the week where the Mac's calendar does.
+    private var weekdayOrder: [Int] {
+        let first = Calendar.current.firstWeekday
+        return (0..<7).map { (first - 1 + $0) % 7 + 1 }
+    }
+
+    private func toggle(_ day: Int, at index: Int) {
+        guard rules.indices.contains(index) else { return }
+        if rules[index].days.contains(day) {
+            // A rule with no day would never apply: the last one stays.
+            if rules[index].days.count > 1 { rules[index].days.remove(day) }
+        } else {
+            rules[index].days.insert(day)
+        }
+        store()
     }
 
     private func store() {
