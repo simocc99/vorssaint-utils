@@ -48,6 +48,10 @@ struct NotchPersonalStrings {
     let apps: String
     let appsAdd: String
     let appsHint: String
+    let exportProfiles: String
+    let importProfiles: String
+    let importFailed: String
+    let imported: String
 }
 
 extension FeatureStrings {
@@ -79,7 +83,9 @@ extension NotchPersonalStrings {
         displays: "Profiles by display", displaysWithMonitor: "With a monitor attached", displaysAlone: "MacBook alone",
         displaysNone: "None", displaysHint: "The profile is applied as soon as you attach or remove a monitor.",
         apps: "Profiles by app", appsAdd: "Choose an app…",
-        appsHint: "The profile is applied when that app comes to the front. It stays when you leave the app.")
+        appsHint: "The profile is applied when that app comes to the front. It stays when you leave the app.",
+        exportProfiles: "Export…", importProfiles: "Import…",
+        importFailed: "That file is not a profiles file.", imported: "profiles added")
     static let it = NotchPersonalStrings(
         yours: "I tuoi", app: "App…", item: "File o cartella…", web: "Sito web", webPrompt: "esempio.it",
         shortcut: "Comando rapido", shortcutPrompt: "Nome esatto nell’app Comandi", add: "Aggiungi",
@@ -99,5 +105,7 @@ extension NotchPersonalStrings {
         displays: "Profili per schermo", displaysWithMonitor: "Con un monitor collegato", displaysAlone: "MacBook da solo",
         displaysNone: "Nessuno", displaysHint: "Il profilo si applica appena colleghi o scolleghi un monitor.",
         apps: "Profili per app", appsAdd: "Scegli un’app…",
-        appsHint: "Il profilo si applica quando quell’app passa in primo piano. Resta anche quando esci dall’app.")
+        appsHint: "Il profilo si applica quando quell’app passa in primo piano. Resta anche quando esci dall’app.",
+        exportProfiles: "Esporta…", importProfiles: "Importa…",
+        importFailed: "Quel file non contiene profili.", imported: "profili aggiunti")
 }

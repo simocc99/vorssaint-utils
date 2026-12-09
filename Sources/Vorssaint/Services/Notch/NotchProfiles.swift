@@ -96,3 +96,45 @@ enum NotchProfiles {
         defaults.set(profiles, forKey: DefaultsKey.notchProfiles)
     }
 }
+
+/// Profiles as a file, to keep them aside or carry them to another Mac.
+extension NotchProfiles {
+    static let fileFormat = 1
+
+    static func exported(in defaults: UserDefaults = .standard) -> Data? {
+        let stored = defaults.dictionary(forKey: DefaultsKey.notchProfiles) ?? [:]
+        guard !stored.isEmpty else { return nil }
+        let file: [String: Any] = ["format": fileFormat, "profiles": stored]
+        return try? PropertyListSerialization.data(fromPropertyList: file, format: .xml, options: 0)
+    }
+
+    @discardableResult
+    static func export(to url: URL, from defaults: UserDefaults = .standard) -> Bool {
+        guard let data = exported(in: defaults) else { return false }
+        return (try? data.write(to: url, options: .atomic)) != nil
+    }
+
+    static func importFile(at url: URL, in defaults: UserDefaults = .standard) -> Int? {
+        (try? Data(contentsOf: url)).flatMap { imported($0, in: defaults) }
+    }
+
+    /// Adds the profiles in a file. A name already used is replaced, only the
+    /// preferences a profile may hold are kept, and the limit still holds.
+    /// Returns how many were taken, or nil when the file is not a profiles file.
+    @discardableResult
+    static func imported(_ data: Data, in defaults: UserDefaults = .standard) -> Int? {
+        guard let file = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+              file["format"] as? Int == fileFormat,
+              let incoming = file["profiles"] as? [String: [String: Any]] else { return nil }
+        var profiles = all(in: defaults)
+        var taken = 0
+        for (rawName, snapshot) in incoming.sorted(by: { $0.key < $1.key }) {
+            let name = cleanName(rawName)
+            guard !name.isEmpty, profiles[name] != nil || profiles.count < maximumCount else { continue }
+            profiles[name] = snapshot.filter { keys.contains($0.key) }
+            taken += 1
+        }
+        defaults.set(profiles, forKey: DefaultsKey.notchProfiles)
+        return taken
+    }
+}

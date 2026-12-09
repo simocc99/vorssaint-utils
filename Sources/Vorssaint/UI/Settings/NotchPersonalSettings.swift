@@ -141,6 +141,7 @@ struct NotchProfilesCard: View {
     @State private var name = ""
     @State private var names = NotchProfiles.names()
     @State private var full = false
+    @State private var note: String?
 
     private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
 
@@ -166,9 +167,38 @@ struct NotchProfilesCard: View {
                 Button(text.save, action: save)
                     .disabled(NotchProfiles.cleanName(name).isEmpty)
             }
-            Text(full ? text.full : text.profilesHint)
+            HStack {
+                Button(text.exportProfiles, action: exportFile).disabled(names.isEmpty)
+                Button(text.importProfiles, action: importFile)
+            }
+            Text(note ?? (full ? text.full : text.profilesHint))
                 .font(.caption)
-                .foregroundStyle(full ? .orange : .secondary)
+                .foregroundStyle(note == nil && full ? .orange : .secondary)
+        }
+    }
+
+    private func exportFile() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Isola-profili.plist"
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            NotchProfiles.export(to: url)
+        }
+    }
+
+    private func importFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.propertyList]
+        panel.allowsMultipleSelection = false
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            let taken = NotchProfiles.importFile(at: url)
+            DispatchQueue.main.async {
+                names = NotchProfiles.names()
+                note = taken.map { "\($0) \(text.imported)" } ?? text.importFailed
+            }
         }
     }
 

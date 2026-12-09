@@ -2179,6 +2179,23 @@ enum NotchTests {
                      "an app's profile applies as it comes to the front, once, and only while that profile is saved")
         NotchAppProfiles.save(appRules, in: scheduleDefaults)
         suite.expect(NotchAppProfiles.rules(in: scheduleDefaults) == appRules, "the app profiles come back as saved")
+        let fileDomain = "com.vorssaint.tests.notch-schedule-file"
+        let fileDefaults = UserDefaults(suiteName: fileDomain)!
+        fileDefaults.removePersistentDomain(forName: fileDomain)
+        scheduleDefaults.set(["Work": [DefaultsKey.notchSize: "large", "someOtherKey": "x"]], forKey: DefaultsKey.notchProfiles)
+        let file = NotchProfiles.exported(in: scheduleDefaults)
+        suite.expect(file != nil && NotchProfiles.imported(file!, in: fileDefaults) == 1
+                     && NotchProfiles.names(in: fileDefaults) == ["Work"],
+                     "profiles survive a trip through a file")
+        let keptProfile = fileDefaults.dictionary(forKey: DefaultsKey.notchProfiles)?["Work"] as? [String: Any]
+        suite.expect(keptProfile?[DefaultsKey.notchSize] as? String == "large" && keptProfile?["someOtherKey"] == nil,
+                     "an imported profile keeps only the preferences a profile may hold")
+        suite.expect(NotchProfiles.imported(Data("not a plist".utf8), in: fileDefaults) == nil
+                     && NotchProfiles.exported(in: fileDefaults) != nil
+                     && NotchProfiles.imported(try! PropertyListSerialization.data(
+                        fromPropertyList: ["format": 99], format: .xml, options: 0), in: fileDefaults) == nil,
+                     "a file that is not a profiles file is refused")
+        fileDefaults.removePersistentDomain(forName: fileDomain)
         scheduleDefaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-schedule")
         var finger = NotchTouchState()
         finger.pointerMoved(at: 5)
