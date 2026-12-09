@@ -56,8 +56,7 @@ enum NotchProfileSchedule {
     }
 }
 
-/// Looks at the clock once a minute while there is at least one rule.
-@MainActor
+/// Looks at the clock twice a minute while there is at least one rule.
 final class NotchProfileScheduler {
     static let shared = NotchProfileScheduler()
     private var timer: Timer?
@@ -70,9 +69,7 @@ final class NotchProfileScheduler {
             return
         }
         if timer == nil {
-            timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.tick() }
-            }
+            timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.tick() }
             timer?.tolerance = 10
         }
         tick(defaults: defaults)
@@ -122,7 +119,6 @@ enum NotchDisplayProfiles {
 }
 
 /// Watches for a display being attached or removed.
-@MainActor
 final class NotchDisplayProfileWatcher {
     static let shared = NotchDisplayProfileWatcher()
     private var observer: NSObjectProtocol?
@@ -134,7 +130,7 @@ final class NotchDisplayProfileWatcher {
         if observer == nil {
             observer = NotificationCenter.default.addObserver(
                 forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
-            ) { [weak self] _ in MainActor.assumeIsolated { self?.screensChanged() } }
+            ) { [weak self] _ in self?.screensChanged() }
             lastCount = NSScreen.screens.count
         }
     }
