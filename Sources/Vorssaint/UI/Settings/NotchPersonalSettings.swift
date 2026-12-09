@@ -39,6 +39,21 @@ struct NotchPersonalChooser: View {
                     .disabled(shortcut.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .controlSize(.small)
+            Text(text.systemSettings).font(.caption).foregroundStyle(.secondary)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                ForEach(NotchCustomLink.settingsPaneOrder, id: \.self) { key in
+                    let action = NotchQuickAction.custom(.settingsPane(key: key))
+                    Button { choose(action) } label: {
+                        Label(NotchCustomLink.paneTitle(key, language: l10n.language), systemImage: action.symbol)
+                            .font(.system(size: 11)).lineLimit(1)
+                            .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                            .padding(.horizontal, 8)
+                            .background(selected == action ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.07),
+                                        in: RoundedRectangle(cornerRadius: 9))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             let profiles = NotchProfiles.names()
             if profiles.count > 1 {
                 let next = NotchQuickAction.custom(.nextProfile)

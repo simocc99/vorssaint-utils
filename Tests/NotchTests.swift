@@ -2186,6 +2186,13 @@ enum NotchTests {
                      "a profile for the charger and one for the battery, applied only when the source changes")
         NotchPowerProfiles.save(power, in: scheduleDefaults)
         suite.expect(NotchPowerProfiles.choice(in: scheduleDefaults) == power, "the power profiles come back as saved")
+        suite.expect(NotchCustomLink(id: NotchCustomLink.settingsPane(key: "wifi").id) == .settingsPane(key: "wifi")
+                     && NotchCustomLink(id: "my.settings:evil") == nil
+                     && NotchCustomLink.settingsPane(key: "wifi").url?.absoluteString
+                        == "x-apple.systempreferences:com.apple.wifi-settings-extension"
+                     && NotchCustomLink.settingsPaneOrder.allSatisfy { NotchCustomLink.settingsPanes[$0] != nil
+                        && NotchCustomLink(id: "my.settings:" + $0)?.url != nil },
+                     "a System Settings button can only name a page from the fixed list")
         let appRules = [NotchAppProfiles.Rule(bundleID: "com.apple.dt.Xcode", appName: "Xcode", profile: "Work"),
                         NotchAppProfiles.Rule(bundleID: "com.example.gone", appName: "Gone", profile: "Missing")]
         func appProfile(_ id: String?, last: String? = nil) -> String? {

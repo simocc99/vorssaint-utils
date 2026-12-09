@@ -15,6 +15,8 @@ enum NotchCustomLink: Hashable {
     case profile(name: String)
     /// One button that steps through the saved profiles in turn.
     case nextProfile
+    /// A page of System Settings, from the fixed list in `settingsPanes`.
+    case settingsPane(key: String)
 
     static let prefix = "my."
     /// Long enough for any real path or address, short enough that twelve
@@ -29,6 +31,7 @@ enum NotchCustomLink: Hashable {
         case .shortcut: return "shortcut"
         case .profile: return "profile"
         case .nextProfile: return "cycle"
+        case .settingsPane: return "settings"
         }
     }
 
@@ -38,6 +41,7 @@ enum NotchCustomLink: Hashable {
         case .web(let address): return address
         case .shortcut(let name), .profile(let name): return name
         case .nextProfile: return "next"
+        case .settingsPane(let key): return key
         }
     }
 
@@ -56,6 +60,7 @@ enum NotchCustomLink: Hashable {
         case "shortcut": self = .shortcut(name: value)
         case "profile": self = .profile(name: value)
         case "cycle" where value == "next": self = .nextProfile
+        case "settings" where Self.settingsPanes[value] != nil: self = .settingsPane(key: value)
         default: return nil
         }
     }
@@ -93,6 +98,8 @@ enum NotchCustomLink: Hashable {
             return parts.url
         case .profile, .nextProfile:
             return nil
+        case .settingsPane(let key):
+            return Self.settingsPanes[key].flatMap { URL(string: "x-apple.systempreferences:" + $0.identifier) }
         }
     }
 
@@ -104,6 +111,7 @@ enum NotchCustomLink: Hashable {
         case .shortcut: return "wand.and.rays"
         case .profile: return "person.crop.rectangle.stack"
         case .nextProfile: return "arrow.triangle.2.circlepath"
+        case .settingsPane(let key): return Self.settingsPanes[key]?.symbol ?? "gearshape"
         }
     }
 
@@ -121,7 +129,31 @@ enum NotchCustomLink: Hashable {
             return name
         case .nextProfile:
             return FeatureStrings.notchPersonal(L10n.shared.language).nextProfile
+        case .settingsPane(let key):
+            return Self.paneTitle(key, language: L10n.shared.language)
         }
+    }
+
+    /// The System Settings pages a button can open. A fixed list, so a saved
+    /// button can never name anything else.
+    static let settingsPanes: [String: (identifier: String, symbol: String)] = [
+        "wifi": ("com.apple.wifi-settings-extension", "wifi"),
+        "bluetooth": ("com.apple.BluetoothSettings", "dot.radiowaves.left.and.right"),
+        "sound": ("com.apple.Sound-Settings.extension", "speaker.wave.2"),
+        "displays": ("com.apple.Displays-Settings.extension", "display"),
+        "battery": ("com.apple.Battery-Settings.extension", "battery.100percent"),
+        "keyboard": ("com.apple.Keyboard-Settings.extension", "keyboard"),
+        "trackpad": ("com.apple.Trackpad-Settings.extension", "rectangle.and.hand.point.up.left"),
+        "notifications": ("com.apple.Notifications-Settings.extension", "bell.badge"),
+    ]
+    static let settingsPaneOrder = ["wifi", "bluetooth", "sound", "displays", "battery", "keyboard", "trackpad", "notifications"]
+
+    static func paneTitle(_ key: String, language: AppLanguage) -> String {
+        let italian = ["wifi": "Wi-Fi", "bluetooth": "Bluetooth", "sound": "Suono", "displays": "Schermi",
+                       "battery": "Batteria", "keyboard": "Tastiera", "trackpad": "Trackpad", "notifications": "Notifiche"]
+        let english = ["wifi": "Wi-Fi", "bluetooth": "Bluetooth", "sound": "Sound", "displays": "Displays",
+                       "battery": "Battery", "keyboard": "Keyboard", "trackpad": "Trackpad", "notifications": "Notifications"]
+        return ((language == .it ? italian : english)[key]) ?? key
     }
 
     /// Symbols offered for any button, besides its own.
