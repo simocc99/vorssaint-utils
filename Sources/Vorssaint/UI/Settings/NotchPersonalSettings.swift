@@ -338,3 +338,59 @@ struct NotchDisplayProfilesCard: View {
         .disabled(names.isEmpty)
     }
 }
+
+/// A profile for each app that comes to the front.
+struct NotchAppProfilesCard: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var rules = NotchAppProfiles.rules()
+    @State private var names = NotchProfiles.names()
+
+    private var text: NotchPersonalStrings { FeatureStrings.notchPersonal(l10n.language) }
+
+    var body: some View {
+        SettingsCard(title: text.apps) {
+            ForEach(rules.indices, id: \.self) { index in
+                HStack {
+                    Text(rules[index].appName).lineLimit(1)
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { rules.indices.contains(index) ? rules[index].profile : "" },
+                        set: { guard rules.indices.contains(index) else { return }
+                               rules[index].profile = $0; store() })) {
+                        ForEach(names, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden().frame(maxWidth: 160)
+                    Button(role: .destructive) { rules.remove(at: index); store() } label: { Image(systemName: "minus.circle") }
+                        .buttonStyle(.borderless)
+                }
+            }
+            Button(text.appsAdd, action: pickApp)
+                .disabled(names.isEmpty || rules.count >= NotchAppProfiles.maximumRules)
+            Text(text.appsHint).font(.caption).foregroundStyle(.secondary)
+        }
+        .onAppear { names = NotchProfiles.names(); rules = NotchAppProfiles.rules() }
+    }
+
+    private func store() {
+        NotchAppProfiles.save(rules)
+        NotchAppProfileWatcher.shared.sync()
+    }
+
+    private func pickApp() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowsMultipleSelection = false
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url, let bundle = Bundle(url: url),
+                  let id = bundle.bundleIdentifier, let profile = NotchProfiles.names().first else { return }
+            let name = FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+            DispatchQueue.main.async {
+                guard !rules.contains(where: { $0.bundleID == id }) else { return }
+                rules.append(.init(bundleID: id, appName: name, profile: profile))
+                store()
+            }
+        }
+    }
+}

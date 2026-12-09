@@ -154,3 +154,74 @@ final class NotchDisplayProfileWatcher {
         }
     }
 }
+
+/// A profile for each chosen app: the island changes as that app comes to the front.
+enum NotchAppProfiles {
+    static let maximumRules = 8
+
+    struct Rule: Equatable {
+        var bundleID: String
+        var appName: String
+        var profile: String
+    }
+
+    static func rules(in defaults: UserDefaults = .standard) -> [Rule] {
+        let stored = defaults.array(forKey: DefaultsKey.notchAppProfiles) as? [[String: String]] ?? []
+        return stored.compactMap {
+            guard let id = $0["bundleID"], !id.isEmpty, let profile = $0["profile"], !profile.isEmpty else { return nil }
+            return Rule(bundleID: id, appName: $0["appName"] ?? id, profile: profile)
+        }
+    }
+
+    static func save(_ rules: [Rule], in defaults: UserDefaults = .standard) {
+        let entries = rules.prefix(maximumRules).map {
+            ["bundleID": $0.bundleID, "appName": $0.appName, "profile": $0.profile]
+        }
+        if entries.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchAppProfiles) }
+        else { defaults.set(entries, forKey: DefaultsKey.notchAppProfiles) }
+    }
+
+    /// The profile for the app that came to the front, when it has a rule whose
+    /// profile is still saved and it is not the one applied last.
+    static func profile(forFrontmost bundleID: String?, rules: [Rule], existing: [String],
+                        lastApplied: String?) -> String? {
+        guard let bundleID,
+              let name = rules.first(where: { $0.bundleID == bundleID })?.profile,
+              existing.contains(name), name != lastApplied else { return nil }
+        return name
+    }
+}
+
+/// Watches which app comes to the front.
+final class NotchAppProfileWatcher {
+    static let shared = NotchAppProfileWatcher()
+    private var observer: NSObjectProtocol?
+    private var lastApplied: String?
+
+    func sync(defaults: UserDefaults = .standard) {
+        guard !NotchAppProfiles.rules(in: defaults).isEmpty else { stop(); return }
+        guard observer == nil else { return }
+        observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            self?.activated(app?.bundleIdentifier)
+        }
+    }
+
+    func stop() {
+        if let observer { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
+        observer = nil
+        lastApplied = nil
+    }
+
+    private func activated(_ bundleID: String?, defaults: UserDefaults = .standard) {
+        // The same profile twice in a row is not applied again, so what the
+        // user adjusts by hand is kept until a different app's profile comes.
+        guard let name = NotchAppProfiles.profile(
+            forFrontmost: bundleID, rules: NotchAppProfiles.rules(in: defaults),
+            existing: NotchProfiles.names(in: defaults), lastApplied: lastApplied) else { return }
+        lastApplied = name
+        NotchProfiles.apply(name, in: defaults)
+    }
+}

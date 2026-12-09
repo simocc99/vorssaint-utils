@@ -1297,6 +1297,7 @@ final class NotchService: ObservableObject {
         guard NotchSupport.isEnabled() else { stop(); return }
         NotchProfileScheduler.shared.sync()
         NotchDisplayProfileWatcher.shared.sync()
+        NotchAppProfileWatcher.shared.sync()
         if !running {
             running = true
             installObservers()
@@ -1429,6 +1430,7 @@ final class NotchService: ObservableObject {
         systemYieldWork?.cancel(); systemYieldWork = nil
         NotchProfileScheduler.shared.stop()
         NotchDisplayProfileWatcher.shared.stop()
+        NotchAppProfileWatcher.shared.stop()
         windowHost?.setWithheldForSystemIsland(false, restore: false)
         let cancelCapture = captureControlsCancel
         endCaptureControls()

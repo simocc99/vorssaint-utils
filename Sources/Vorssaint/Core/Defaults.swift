@@ -1013,6 +1013,7 @@ enum DefaultsKey {
     static let notchTouchTargets = "notchTouchTargets" // NotchTouchTargets raw value
     static let notchPillPreview = "notchPillPreview"
     static let notchDisplayProfiles = "notchDisplayProfiles" // ["withMonitor": name, "alone": name]
+    static let notchAppProfiles = "notchAppProfiles" // [[bundleID, appName, profile]]
     static let notchProfileSchedule = "notchProfileSchedule" // [[profile, start, end]], minutes after midnight
     static let notchYieldsToSystem = "notchYieldsToSystem" // absent means on
     static let notchQuickAccessSide = "notchQuickAccessSide"

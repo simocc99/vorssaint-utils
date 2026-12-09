@@ -245,6 +245,7 @@ struct NotchSettings: View {
             NotchProfilesCard()
             NotchProfileScheduleCard()
             NotchDisplayProfilesCard()
+            NotchAppProfilesCard()
             NotchTouchCard()
             NotchPillPreviewCard()
             NotchAppleIslandCard()

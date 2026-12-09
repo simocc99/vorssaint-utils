@@ -2169,6 +2169,16 @@ enum NotchTests {
                      "one profile for a monitor attached, one for the MacBook alone, none if deleted or unset")
         NotchDisplayProfiles.save(pair, in: scheduleDefaults)
         suite.expect(NotchDisplayProfiles.choice(in: scheduleDefaults) == pair, "the display profiles come back as saved")
+        let appRules = [NotchAppProfiles.Rule(bundleID: "com.apple.dt.Xcode", appName: "Xcode", profile: "Work"),
+                        NotchAppProfiles.Rule(bundleID: "com.example.gone", appName: "Gone", profile: "Missing")]
+        func appProfile(_ id: String?, last: String? = nil) -> String? {
+            NotchAppProfiles.profile(forFrontmost: id, rules: appRules, existing: have, lastApplied: last)
+        }
+        suite.expect(appProfile("com.apple.dt.Xcode") == "Work" && appProfile("com.apple.dt.Xcode", last: "Work") == nil
+                     && appProfile("com.example.gone") == nil && appProfile("com.other") == nil && appProfile(nil) == nil,
+                     "an app's profile applies as it comes to the front, once, and only while that profile is saved")
+        NotchAppProfiles.save(appRules, in: scheduleDefaults)
+        suite.expect(NotchAppProfiles.rules(in: scheduleDefaults) == appRules, "the app profiles come back as saved")
         scheduleDefaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-schedule")
         var finger = NotchTouchState()
         finger.pointerMoved(at: 5)
