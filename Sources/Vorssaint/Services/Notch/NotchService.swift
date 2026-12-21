@@ -3122,18 +3122,18 @@ final class NotchService: ObservableObject {
         // The window is ordered out, so native tracking areas cannot see entry.
         // Observe movement without intercepting the menu bar or polling at rest.
         // Set to open on a Control-click, a resting pointer opens nothing, so
-        // the system's own island under it stays clickable.
-        if let token = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
-            guard !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) else { return }
-            self?.hover(true)
-        }) { hiddenHoverMonitors.append(token) }
-        if let token = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] _ in
+        // the system's own island under it stays clickable. One observer
+        // watches both the movement and the click.
+        if let token = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown], handler: { [weak self] _ in
+            guard UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) else {
+                self?.hover(true)
+                return
+            }
             guard CGEventSource.flagsState(.combinedSessionState).contains(.maskControl),
-                  UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick),
+                  CGEventSource.buttonState(.combinedSessionState, button: .left),
                   let self, !self.expanded else { return }
-            let point = NSEvent.mouseLocation
             let area = self.geometry.physicalCamera?.insetBy(dx: -12, dy: -4)
-            if area?.contains(point) == true { self.open(takeFocus: true) }
+            if area?.contains(NSEvent.mouseLocation) == true { self.open(takeFocus: true) }
         }) { hiddenHoverMonitors.append(token) }
         if let token = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] event in
             if !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) { self?.hover(true) }
