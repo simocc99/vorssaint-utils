@@ -993,6 +993,8 @@ enum DefaultsKey {
     static let notchHoverInFullscreen = "notchHoverInFullscreen"
     static let notchHiddenApps = "notchHiddenApps" // [app identity: NotchHiddenAppRule raw value]
     static let notchHideUntilHover = "notchHideUntilHover"
+    /// Hidden until a Control-click on the camera: the pointer resting there opens nothing.
+    static let notchOpenOnControlClick = "notchOpenOnControlClick"
     static let notchHiddenShowsActivity = "notchHiddenShowsActivity"
     static let notchCoversMenus = "notchCoversMenus"
     static let notchLowBatteryTint = "notchLowBatteryTint"
@@ -1639,6 +1641,7 @@ enum Defaults {
         DefaultsKey.notchHoverInFullscreen: false,
         DefaultsKey.notchHiddenApps: [String: String](),
         DefaultsKey.notchHideUntilHover: false,
+        DefaultsKey.notchOpenOnControlClick: false,
         DefaultsKey.notchHiddenShowsActivity: false,
         DefaultsKey.notchCoversMenus: true,
         DefaultsKey.notchLowBatteryTint: false,

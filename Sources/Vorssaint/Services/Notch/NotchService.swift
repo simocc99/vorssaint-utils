@@ -3121,11 +3121,25 @@ final class NotchService: ObservableObject {
         guard hiddenHoverMonitors.isEmpty else { return }
         // The window is ordered out, so native tracking areas cannot see entry.
         // Observe movement without intercepting the menu bar or polling at rest.
+        // Set to open on a Control-click, a resting pointer opens nothing, so
+        // the system's own island under it stays clickable.
         if let token = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
+            guard !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) else { return }
             self?.hover(true)
         }) { hiddenHoverMonitors.append(token) }
+        if let token = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] event in
+            guard event.modifierFlags.contains(.control),
+                  UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick),
+                  let self, !self.expanded else { return }
+            let point = NSEvent.mouseLocation
+            let onCamera = NSScreen.screens.contains { screen in
+                let area = self.baseGeometry(for: screen).physicalCamera?.insetBy(dx: -12, dy: -4)
+                return area?.contains(point) == true
+            }
+            if onCamera { self.open() }
+        }) { hiddenHoverMonitors.append(token) }
         if let token = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] event in
-            self?.hover(true)
+            if !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) { self?.hover(true) }
             return event
         }) { hiddenHoverMonitors.append(token) }
     }
