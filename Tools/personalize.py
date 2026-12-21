@@ -102,4 +102,24 @@ edit("build.sh", '    APP_NAME="Vorssaint"\n    EXECUTABLE="Vorssaint"\n',
      f'    APP_NAME="{NAME}"\n    EXECUTABLE="{NAME}"\n', count=1)
 edit("build.sh", 'ACTOOL_BIN="$(xcrun --find actool 2>/dev/null || true)"', 'ACTOOL_BIN=""', count=1)
 
+# 7. The island is the whole point of this build: the first launch installs
+#    and switches on the Dynamic Island with its companions, once. After that
+#    the user's own choices in Settings are never touched again.
+edit("Sources/Vorssaint/Core/Defaults.swift",
+     "        migrateNotchWatchAvailability(in: defaults)\n        defaults.register(defaults: registeredDefaults)\n",
+     "        migrateNotchWatchAvailability(in: defaults)\n"
+     "        if !defaults.bool(forKey: \"isolaIslandSetup\") {\n"
+     "            defaults.set(true, forKey: \"isolaIslandSetup\")\n"
+     "            for feature in AppFeature.allCases where feature.group == .dynamicIsland && feature != .notchMascot {\n"
+     "                defaults.set(true, forKey: feature.availabilityKey)\n"
+     "            }\n"
+     "            defaults.set(true, forKey: DefaultsKey.notchEnabled)\n"
+     "        }\n"
+     "        defaults.register(defaults: registeredDefaults)\n", count=1)
+
+# 8. The open island starts at the small size, not the spacious one.
+edit("Sources/Vorssaint/Core/Defaults.swift",
+     "        DefaultsKey.notchControlOrder: \"\",\n        DefaultsKey.notchSize: NotchSize.spacious.rawValue,\n",
+     "        DefaultsKey.notchControlOrder: \"\",\n        DefaultsKey.notchSize: NotchSize.compact.rawValue,\n", count=1)
+
 print(f"personalize: this checkout now builds {NAME}.app ({BUNDLE})")
