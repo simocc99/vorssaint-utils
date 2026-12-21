@@ -18,6 +18,11 @@ extension FeatureStrings {
             description: "Open and close the Dynamic Island with scrolling, and swipe to change tracks or pages.",
             hint: "Scroll down to open. Scroll up over the top row to close. Swipe left or right over the music to change tracks. Swipe sideways over the top row or any other page to move between pages. Lists keep their own scrolling.",
             loopPages: "Loop between pages")
+        case .nl: return NotchGestureStrings(
+            title: "Dynamic Island-gebaren",
+            description: "Open en sluit Dynamic Island door te scrollen en veeg om van nummer of pagina te wisselen.",
+            hint: "Scrol omlaag om te openen. Scrol omhoog boven de bovenste rij om te sluiten. Veeg links of rechts over de muziek om van nummer te wisselen. Veeg opzij over de bovenste rij of een andere pagina om tussen pagina’s te wisselen. Lijsten behouden hun eigen scrolgedrag.",
+            loopPages: "Loop between pages")
         case .ptBR: return NotchGestureStrings(
             title: "Gestos do Dynamic Island",
             description: "Abra e feche o Dynamic Island com a rolagem e deslize para trocar de música ou de página.",
@@ -33,6 +38,16 @@ extension FeatureStrings {
             description: "Otvorte a zatvorte Dynamic Island posúvaním a potiahnutím zmeňte skladbu alebo stránku.",
             hint: "Posunutím nadol otvoríte. Posunutím nahor nad horným riadkom zatvoríte. Potiahnutím doľava alebo doprava nad hudbou zmeníte skladbu. Potiahnutím do strán nad horným riadkom alebo inou stránkou prejdete na susednú stránku. Zoznamy si zachovávajú vlastné posúvanie.",
             loopPages: "Cyklické prepínanie stránok")
+        case .ca: return NotchGestureStrings(
+            title: "Gestos de la Dynamic Island",
+            description: "Obre i tanca la Dynamic Island amb el desplaçament i fes lliscar els dits per canviar de pista o de pàgina.",
+            hint: "Desplaça’t cap avall per obrir. Desplaça’t cap amunt sobre la fila superior per tancar. Fes lliscar els dits cap a l’esquerra o cap a la dreta sobre la música per canviar de pista. Fes lliscar els dits cap als costats sobre la fila superior o sobre una altra pàgina per canviar de pàgina. Les llistes conserven el seu desplaçament.",
+            loopPages: "Loop between pages")
+        case .cs: return NotchGestureStrings(
+            title: "Gesta Dynamic Island",
+            description: "Otevírejte a zavírejte Dynamic Island posouváním a přejetím změňte skladbu nebo stránku.",
+            hint: "Posunutím dolů otevřete. Posunutím nahoru nad horním řádkem zavřete. Přejetím doleva nebo doprava nad hudbou změníte skladbu. Přejetím do stran nad horním řádkem nebo jinou stránkou přejdete na sousední stránku. Seznamy si zachovávají vlastní posouvání.",
+            loopPages: "Loop between pages")
         case .de: return NotchGestureStrings(
             title: "Dynamic Island-Gesten",
             description: "Öffne und schließe den Dynamic Island durch Scrollen und wechsle Titel oder Seiten durch Wischen.",
