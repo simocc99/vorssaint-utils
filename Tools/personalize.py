@@ -114,6 +114,11 @@ edit("Sources/Vorssaint/Core/Defaults.swift",
      "                defaults.set(true, forKey: feature.availabilityKey)\n"
      "            }\n"
      "            defaults.set(true, forKey: DefaultsKey.notchEnabled)\n"
+     "            defaults.set(true, forKey: DefaultsKey.notchOpenOnHover)\n"
+     "            defaults.set(true, forKey: DefaultsKey.notchHideUntilHover)\n"
+     "            for key in [DefaultsKey.notchVolume, DefaultsKey.notchBrightness, DefaultsKey.notchBattery, DefaultsKey.notchKeyboardLight] {\n"
+     "                defaults.set(false, forKey: key)\n"
+     "            }\n"
      "        }\n"
      "        defaults.register(defaults: registeredDefaults)\n", count=1)
 
