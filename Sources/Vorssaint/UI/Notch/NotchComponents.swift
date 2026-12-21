@@ -221,6 +221,7 @@ struct NotchInlineConfirmButton: View {
     let action: () -> Void
     @State private var asking = false
     @State private var resetWork: DispatchWorkItem?
+    @State private var askWork: DispatchWorkItem?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -235,12 +236,27 @@ struct NotchInlineConfirmButton: View {
                 }
                 .transition(.opacity)
             } else {
-                NotchIconButton(symbol: "trash", title: title) { set(true) }
+                // One click asks; a double click clears at once. The question
+                // waits out the double-click interval, so a second click never
+                // lands on a button that appeared under the pointer.
+                NotchIconButton(symbol: "trash", title: title) { askSoon() }
+                    .highPriorityGesture(TapGesture(count: 2).onEnded {
+                        askWork?.cancel(); askWork = nil
+                        set(false)
+                        action()
+                    })
                     .transition(.opacity)
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.18), value: asking)
-        .onDisappear { resetWork?.cancel(); resetWork = nil }
+        .onDisappear { resetWork?.cancel(); resetWork = nil; askWork?.cancel(); askWork = nil }
+    }
+
+    private func askSoon() {
+        askWork?.cancel()
+        let work = DispatchWorkItem { askWork = nil; set(true) }
+        askWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + NSEvent.doubleClickInterval, execute: work)
     }
 
     private func choice(_ label: String, destructive: Bool, _ perform: @escaping () -> Void) -> some View {
