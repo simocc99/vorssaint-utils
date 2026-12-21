@@ -618,6 +618,11 @@ extension Strings {
         shelfActionOpen: "Otevřít",
         shelfActionOpenWith: "Otevřít v aplikaci",
         shelfActionShare: "Sdílet",
+        shelfAirDropDropHere: "Drop to send",
+        shelfAirDropHelp: "Drop files here to send them by AirDrop. Click to send the shelf’s files.",
+        shelfAirDropToggle: "Show an AirDrop box beside the shelf",
+        shelfAirDropCaption: "Files dropped on the box go straight to AirDrop, where you pick who receives them. They are not kept in the shelf.",
+        shelfAirDropUnavailable: "AirDrop isn’t available. Turn it on in Control Center.",
         shelfActionPin: "Připnout",
         shelfActionUnpin: "Odepnout",
 
@@ -1148,11 +1153,6 @@ extension Strings {
         spacesOrderName: "Udržet plochy v pevném pořadí",
         spacesOrderCaption: "Zabrání systému macOS měnit pořadí ploch podle posledního použití, takže zůstanou v pořadí, které jste nastavili. Po vypnutí se vrátí předchozí nastavení. Dock se může jednou restartovat, aby se změna použila.",
         quitAppsName: "Ukončení aplikací",
-        quitAppsCaption: "Zobrazí otevřené aplikace, abyste je mohli ukončit jednu po druhé, všechny najednou nebo všechny kromě té vepředu. Seznam se vždy zobrazí dříve, než se cokoli ukončí.",
-        shelfAirDropDropHere: "Drop to send",
-        shelfAirDropHelp: "Drop files here to send them by AirDrop. Click to send the shelf’s files.",
-        shelfAirDropToggle: "Show an AirDrop box beside the shelf",
-        shelfAirDropCaption: "Files dropped on the box go straight to AirDrop, where you pick who receives them. They are not kept in the shelf.",
-        shelfAirDropUnavailable: "AirDrop isn’t available. Turn it on in Control Center."
+        quitAppsCaption: "Zobrazí otevřené aplikace, abyste je mohli ukončit jednu po druhé, všechny najednou nebo všechny kromě té vepředu. Seznam se vždy zobrazí dříve, než se cokoli ukončí."
     )
 }

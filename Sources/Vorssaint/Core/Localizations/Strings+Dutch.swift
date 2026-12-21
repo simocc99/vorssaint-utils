@@ -617,6 +617,11 @@ extension Strings {
         shelfActionOpen: "Open",
         shelfActionOpenWith: "Open met",
         shelfActionShare: "Deel",
+        shelfAirDropDropHere: "Drop to send",
+        shelfAirDropHelp: "Drop files here to send them by AirDrop. Click to send the shelf’s files.",
+        shelfAirDropToggle: "Show an AirDrop box beside the shelf",
+        shelfAirDropCaption: "Files dropped on the box go straight to AirDrop, where you pick who receives them. They are not kept in the shelf.",
+        shelfAirDropUnavailable: "AirDrop isn’t available. Turn it on in Control Center.",
         shelfActionPin: "Maak vast",
         shelfActionUnpin: "Maak los",
 
@@ -1147,11 +1152,6 @@ extension Strings {
         spacesOrderName: "Houd Spaces in een vaste volgorde",
         spacesOrderCaption: "Voorkomt dat macOS Spaces op recent gebruik herschikt, zodat je eigen volgorde blijft staan. Je vorige instelling keert terug als je dit uitschakelt. Het Dock kan eenmalig herstarten om de wijziging toe te passen.",
         quitAppsName: "Stop apps",
-        quitAppsCaption: "Toont je geopende apps om ze afzonderlijk, allemaal of allemaal behalve de voorste te stoppen. Toont altijd de lijst voordat er iets stopt.",
-        shelfAirDropDropHere: "Drop to send",
-        shelfAirDropHelp: "Drop files here to send them by AirDrop. Click to send the shelf’s files.",
-        shelfAirDropToggle: "Show an AirDrop box beside the shelf",
-        shelfAirDropCaption: "Files dropped on the box go straight to AirDrop, where you pick who receives them. They are not kept in the shelf.",
-        shelfAirDropUnavailable: "AirDrop isn’t available. Turn it on in Control Center."
+        quitAppsCaption: "Toont je geopende apps om ze afzonderlijk, allemaal of allemaal behalve de voorste te stoppen. Toont altijd de lijst voordat er iets stopt."
     )
 }
