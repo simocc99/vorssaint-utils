@@ -608,9 +608,12 @@ struct NotchClearCapturesButton: View {
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
-        NotchIconButton(symbol: "trash", title: FeatureStrings.recentCaptures(l10n.language).clear,
-                        action: RecentCapturesView.confirmClearAboveIsland)
-            .disabled(RecentCapturesView.visible(history.entries).isEmpty)
+        let text = FeatureStrings.recentCaptures(l10n.language)
+        NotchInlineConfirmButton(title: text.clear, confirmTitle: text.clear,
+                                 cancelTitle: l10n.s.uninstallerCancel) {
+            RecentCaptureService.shared.clear()
+        }
+        .disabled(RecentCapturesView.visible(history.entries).isEmpty)
     }
 }
 

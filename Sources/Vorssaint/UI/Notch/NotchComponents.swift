@@ -210,6 +210,62 @@ struct NotchIconButton: View {
     }
 }
 
+/// A trash button that asks inside the island instead of in a window beside
+/// it: a tap turns it into Cancel and the destructive choice, which fall back
+/// on their own after a few seconds. `prepare` runs when the choice is made,
+/// so what is cleared is read then and not when the button was drawn.
+struct NotchInlineConfirmButton: View {
+    let title: String
+    let confirmTitle: String
+    let cancelTitle: String
+    let action: () -> Void
+    @State private var asking = false
+    @State private var resetWork: DispatchWorkItem?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if asking {
+                HStack(spacing: 4) {
+                    choice(cancelTitle, destructive: false) { set(false) }
+                    choice(confirmTitle, destructive: true) {
+                        set(false)
+                        action()
+                    }
+                }
+                .transition(.opacity)
+            } else {
+                NotchIconButton(symbol: "trash", title: title) { set(true) }
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.18), value: asking)
+        .onDisappear { resetWork?.cancel(); resetWork = nil }
+    }
+
+    private func choice(_ label: String, destructive: Bool, _ perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            Text(label)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(destructive ? Color(red: 1, green: 0.35, blue: 0.33) : .white.opacity(0.75))
+                .padding(.horizontal, 9)
+                .frame(height: 24)
+                .background(destructive ? Color.red.opacity(0.18) : Color.white.opacity(0.10), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func set(_ value: Bool) {
+        resetWork?.cancel(); resetWork = nil
+        asking = value
+        guard value else { return }
+        let work = DispatchWorkItem { asking = false }
+        resetWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
+    }
+}
+
 /// The island's way to its sections, in its top row or on a page that
 /// lays out its own top, while nothing floating beside the island offers it.
 struct NotchSectionsButton: View {

@@ -55,9 +55,12 @@ struct NotchClearNotificationsButton: View {
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
-        NotchIconButton(symbol: "trash", title: FeatureStrings.notchNotifications(l10n.language).clearAll,
-                        action: Self.confirmClearAboveIsland)
-            .disabled(notifications.items.isEmpty || notifications.openingID != nil)
+        let text = FeatureStrings.notchNotifications(l10n.language)
+        NotchInlineConfirmButton(title: text.clearAll, confirmTitle: text.clearAll,
+                                 cancelTitle: l10n.s.uninstallerCancel) {
+            NotchNotificationService.shared.clearAll()
+        }
+        .disabled(notifications.items.isEmpty || notifications.openingID != nil)
     }
 
     /// With the system banner dismissed, a banner shown while the island was

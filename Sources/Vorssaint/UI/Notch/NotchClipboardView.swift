@@ -800,8 +800,12 @@ struct NotchClipboardHeaderActions: View {
                         title: text.pinned, selected: service.clipboardPinnedOnly) {
             service.clipboardPinnedOnly.toggle()
         }
-        NotchIconButton(symbol: "trash", title: text.clearRecent, action: Self.confirmClearRecent)
-            .disabled(history.recentEntries.isEmpty)
+        NotchInlineConfirmButton(title: text.clearRecent, confirmTitle: text.clearRecent,
+                                 cancelTitle: text.cancel) {
+            let ids = history.recentEntriesSnapshot
+            if !ids.isEmpty { history.clearRecent(ids) }
+        }
+        .disabled(history.recentEntries.isEmpty)
         NotchIconButton(symbol: "arrow.up.forward.app", title: text.title) {
             service.perform { history.showHistoryWindow(preferNotch: false) }
         }
