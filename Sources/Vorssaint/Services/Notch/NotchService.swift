@@ -3132,11 +3132,8 @@ final class NotchService: ObservableObject {
                   UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick),
                   let self, !self.expanded else { return }
             let point = NSEvent.mouseLocation
-            let onCamera = NSScreen.screens.contains { screen in
-                let area = self.baseGeometry(for: screen).physicalCamera?.insetBy(dx: -12, dy: -4)
-                return area?.contains(point) == true
-            }
-            if onCamera { self.open() }
+            let area = self.geometry.physicalCamera?.insetBy(dx: -12, dy: -4)
+            if area?.contains(point) == true { self.open() }
         }) { hiddenHoverMonitors.append(token) }
         if let token = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] event in
             if !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) { self?.hover(true) }
