@@ -3127,8 +3127,8 @@ final class NotchService: ObservableObject {
             guard !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) else { return }
             self?.hover(true)
         }) { hiddenHoverMonitors.append(token) }
-        if let token = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] event in
-            guard event.modifierFlags.contains(.control),
+        if let token = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] _ in
+            guard CGEventSource.flagsState(.combinedSessionState).contains(.maskControl),
                   UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick),
                   let self, !self.expanded else { return }
             let point = NSEvent.mouseLocation
