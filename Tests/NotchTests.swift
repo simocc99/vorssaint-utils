@@ -1229,7 +1229,7 @@ enum NotchTests {
     /// layouts but is drawn as a capsule where macOS draws its own island.
     /// The system still draws the camera's housing over every window at the
     /// size of its island at rest, measured on a 1512 by 993 point display:
-    /// 109 by 33 points, 6.5 below the top edge. The closed capsule takes
+    /// 66 by 33 points, 6.5 below the top edge. The closed capsule takes
     /// exactly that place, so the housing reads as its edge.
     private static func pillCameraContracts(_ suite: TestSuite) {
         let screen = CGRect(x: 0, y: 0, width: 1512, height: 993)
@@ -1243,7 +1243,7 @@ enum NotchTests {
                      "content keeps clear of the system's island, in a strip centred on it")
         let bareSize = pill.restingSize(showsContent: false)
         let bareBody = NotchLayout.capsuleBody(in: CGRect(origin: .zero, size: bareSize), gap: pill.floatingGap ?? 0)
-        suite.expect(bareBody.minY == 6.5 && bareBody.maxY == 39.5 && abs(bareBody.width - 109) < 1
+        suite.expect(bareBody.minY == 6.5 && bareBody.maxY == 39.5 && abs(bareBody.width - 66) < 1
                      && abs(bareBody.midX - bareSize.width / 2) < 0.01,
                      "the bare capsule takes the system's island at rest, around the camera")
         suite.expect(pill.collapsed.width >= pill.cameraWidth && pill.restingSize(showsContent: true) == pill.collapsed,
@@ -1322,7 +1322,7 @@ enum NotchTests {
         let scaledBody = NotchLayout.capsuleBody(in: CGRect(origin: .zero, size: scaled.restingSize(showsContent: false)),
                                                  gap: scaled.floatingGap ?? 0)
         suite.expect(scaled.hasPillCamera && abs(scaledBody.height - 33 * 34 / 40) < 0.01
-                     && abs(scaledBody.width - 109 * 34 / 40) < 1,
+                     && abs(scaledBody.width - 66 * 34 / 40) < 1,
                      "a smaller housing at another resolution scales the capsule with it")
         let widened = NotchGeometry(screen: screen, safeAreaTop: 40, cameraWidth: 59, layout: .spacious, menuBarHeight: 45,
                                     cameraFit: NotchCameraFit(width: 4, height: 0))

@@ -436,7 +436,10 @@ enum NotchLayout {
     /// outline. Measured beside a housing 40 points tall, 1512 by 993 points,
     /// and scaled with the housing at other resolutions.
     static let systemIslandReferenceHousing: CGFloat = 40
-    static let systemIslandRestingSize = CGSize(width: 109, height: 33)
+    /// On macOS 27.3 (a 14-inch PROLED display) the system's island at rest is
+    /// the camera's pill, about 60 points wide: a capsule of the older, wider
+    /// size drew a second, larger shape around it. 66 covers it with a margin.
+    static let systemIslandRestingSize = CGSize(width: 66, height: 33)
     static let systemIslandRestingTop: CGFloat = 6.5
     /// How much the system's island grows on its right while an app records
     /// from a microphone, for the orange privacy indicator.
