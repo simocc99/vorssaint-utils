@@ -775,8 +775,9 @@ final class ShelfTileView: NSView, NSDraggingSource {
     /// button. The system's own Share menu item has no window to open its
     /// sheet from in the island, so choosing it there showed nothing.
     @objc private func shareFiles() {
-        guard !actionURLs.isEmpty else { return }
-        sharePresenter.present(for: actionURLs, from: self)
+        let urls = files.currentReferences.map { $0 as URL }
+        guard !urls.isEmpty else { return }
+        sharePresenter.present(for: urls, from: self)
     }
 
     @objc private func revealFiles() {
