@@ -620,19 +620,77 @@ struct NotchKeepAwakeDurationButton: View {
     let iconSize: CGFloat
     @ObservedObject private var awake = KeepAwakeManager.shared
     @ObservedObject private var l10n = L10n.shared
+    @State private var open = false
+    @State private var closeWork: DispatchWorkItem?
 
     var body: some View {
-        NotchMenuButton(title: l10n.s.durationLabel, items: items, cornerRadius: 9) {
-            Image(systemName: "chevron.down")
+        // The lengths open as a card inside the island, above the chevron: a
+        // native menu is a window of its own, which can land under the island.
+        Button { setOpen(!open) } label: {
+            Image(systemName: open ? "chevron.up" : "chevron.down")
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 18, height: iconSize)
                 .contentShape(Rectangle())
         }
+        .buttonStyle(NotchButtonStyle(cornerRadius: 9))
+        .overlay(alignment: .top) {
+            if open {
+                durationCard
+                    .alignmentGuide(.top) { $0[.bottom] + 6 }
+                    .transition(.opacity)
+            }
+        }
         // Half the icon plus half the chevron: beside the icon however wide
         // the rail makes the tile.
         .offset(x: iconSize / 2 + 9)
         .help(l10n.s.durationLabel)
+        .accessibilityLabel(l10n.s.durationLabel)
+        .onDisappear { closeWork?.cancel(); closeWork = nil }
+    }
+
+    private var durationCard: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                if !item.isSeparator {
+                    Button {
+                        setOpen(false)
+                        item.action()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .opacity(item.checked ? 1 : 0)
+                            Text(item.title)
+                                .font(.system(size: 12, weight: .medium))
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .foregroundStyle(.white.opacity(item.enabled ? 0.92 : 0.35))
+                        .padding(.horizontal, 9)
+                        .frame(height: 24)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(NotchButtonStyle(cornerRadius: 7))
+                    .disabled(!item.enabled)
+                }
+            }
+        }
+        .padding(5)
+        .frame(width: 138)
+        .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.4), radius: 8, y: 2)
+        .fixedSize()
+    }
+
+    private func setOpen(_ value: Bool) {
+        closeWork?.cancel(); closeWork = nil
+        withAnimation(.smooth(duration: 0.16)) { open = value }
+        guard value else { return }
+        let work = DispatchWorkItem { withAnimation(.smooth(duration: 0.16)) { open = false } }
+        closeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: work)
     }
 
     private var items: [NotchMenuItem] {
