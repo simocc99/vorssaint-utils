@@ -938,22 +938,109 @@ struct NotchMenuItem {
     var isSeparator: Bool { title.isEmpty }
 }
 
-/// A control SwiftUI draws in full that pops up a native menu. `Menu`
-/// cannot do this: its borderless style turns the label into a pop-up
-/// button title, one line cut with an ellipsis, images moved to the front
-/// and frames ignored, so anything but a lone glyph loses its shape.
+/// Where a menu's button sits in the island, so its card opens down from the
+/// top row and up from the lower rows, always inside the island.
+private struct NotchMenuTopKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+/// A menu's entries as a card drawn in the island. A native menu is a window
+/// of its own, and in the island it opened half under the island's panel.
+struct NotchInlineMenuCard: View {
+    let items: [NotchMenuItem]
+    let pick: (NotchMenuItem) -> Void
+
+    var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    if item.isSeparator {
+                        Rectangle().fill(.white.opacity(0.12)).frame(height: 0.5).padding(.vertical, 3)
+                    } else {
+                        Button { pick(item) } label: {
+                            HStack(spacing: 7) {
+                                if item.checked {
+                                    Image(systemName: "checkmark").font(.system(size: 9, weight: .bold))
+                                } else if let symbol = item.symbol {
+                                    Image(systemName: symbol).font(.system(size: 10, weight: .medium))
+                                } else {
+                                    Color.clear.frame(width: 9, height: 9)
+                                }
+                                Text(item.title)
+                                    .font(.system(size: 12, weight: .medium))
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .foregroundStyle(.white.opacity(item.enabled ? 0.92 : 0.35))
+                            .padding(.horizontal, 9)
+                            .frame(height: 26)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(NotchButtonStyle(cornerRadius: 7))
+                        .disabled(!item.enabled)
+                    }
+                }
+            }
+            .padding(5)
+        }
+        .frame(width: 176)
+        .frame(maxHeight: 230)
+        .fixedSize(horizontal: true, vertical: true)
+        .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.4), radius: 8, y: 2)
+    }
+}
+
+/// A control SwiftUI draws in full that opens a menu of choices inside the
+/// island. `Menu` cannot do this: its borderless style turns the label into a
+/// pop-up button title, one line cut with an ellipsis, images moved to the
+/// front and frames ignored, so anything but a lone glyph loses its shape.
 struct NotchMenuButton<Label: View>: View {
     let title: String
     let items: [NotchMenuItem]
     var cornerRadius: CGFloat = 6
     @ViewBuilder let label: () -> Label
-    @State private var anchor = NotchMenuAnchor()
+    @State private var open = false
+    @State private var top: CGFloat = 0
+    @State private var closeWork: DispatchWorkItem?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The top row's menus open down; those lower in the island open up.
+    private var dropsDown: Bool { top < 140 }
 
     var body: some View {
-        Button { anchor.popUp(items) } label: { label() }
+        Button { setOpen(!open) } label: { label() }
             .buttonStyle(NotchButtonStyle(cornerRadius: cornerRadius, lifts: false))
-            .background(NotchMenuAnchorView(anchor: anchor))
+            .background(GeometryReader { proxy in
+                Color.clear.preference(key: NotchMenuTopKey.self, value: proxy.frame(in: .global).minY)
+            })
+            .onPreferenceChange(NotchMenuTopKey.self) { top = $0 }
+            .overlay(alignment: dropsDown ? .bottom : .top) {
+                if open {
+                    NotchInlineMenuCard(items: items) { item in
+                        setOpen(false)
+                        item.action()
+                    }
+                    .alignmentGuide(dropsDown ? .bottom : .top) { dimensions in
+                        dropsDown ? dimensions[.top] - 4 : dimensions[.bottom] + 4
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .zIndex(open ? 10 : 0)
             .accessibilityLabel(title)
+            .onDisappear { closeWork?.cancel(); closeWork = nil }
+    }
+
+    private func setOpen(_ value: Bool) {
+        closeWork?.cancel(); closeWork = nil
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.16)) { open = value }
+        guard value else { return }
+        let work = DispatchWorkItem { withAnimation(reduceMotion ? nil : .smooth(duration: 0.16)) { open = false } }
+        closeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
     }
 }
 
