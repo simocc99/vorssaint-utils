@@ -339,7 +339,9 @@ extension NotchStrings {
         restingGlassTransparency: "Transparantie",
         restingGlassTransparencyHint: "Bij 100% wordt het glas niet donkerder gemaakt.",
         restingGlassFrost: "Vervaging",
-        restingGlassFrostHint: "Hoe sterk het glas de achtergrond vervaagt. Bij 0% blijft de achtergrond scherp."
+        restingGlassFrostHint: "Hoe sterk het glas de achtergrond vervaagt. Bij 0% blijft de achtergrond scherp.",
+        restingBrightness: "Brightness at rest",
+        restingBrightnessHint: "Dims the icons and text of the closed Dynamic Island. Opening it brings full brightness back."
     )
 
     static let ptBR = NotchStrings(
@@ -652,7 +654,9 @@ extension NotchStrings {
         restingGlassTransparency: "Transparència",
         restingGlassTransparencyHint: "Al 100\u{00A0}%, el vidre no s’enfosqueix.",
         restingGlassFrost: "Esmerilat",
-        restingGlassFrostHint: "Quant difumina el vidre el que té al darrere. Al 0\u{00A0}%, queda nítid."
+        restingGlassFrostHint: "Quant difumina el vidre el que té al darrere. Al 0\u{00A0}%, queda nítid.",
+        restingBrightness: "Brightness at rest",
+        restingBrightnessHint: "Dims the icons and text of the closed Dynamic Island. Opening it brings full brightness back."
     )
 
     static let sk = NotchStrings(
@@ -860,7 +864,9 @@ extension NotchStrings {
         restingGlassTransparency: "Průhlednost",
         restingGlassTransparencyHint: "Při 100 % se sklo neztmavuje.",
         restingGlassFrost: "Matnost",
-        restingGlassFrostHint: "Jak silně sklo rozmazává obsah za sebou. Při 0 % zůstává čisté."
+        restingGlassFrostHint: "Jak silně sklo rozmazává obsah za sebou. Při 0 % zůstává čisté.",
+        restingBrightness: "Brightness at rest",
+        restingBrightnessHint: "Dims the icons and text of the closed Dynamic Island. Opening it brings full brightness back."
     )
 
     static let de = NotchStrings(

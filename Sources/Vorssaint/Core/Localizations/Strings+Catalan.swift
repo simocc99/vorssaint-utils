@@ -1184,6 +1184,11 @@ extension Strings {
         spacesOrderName: "Ordre dels Spaces",
         spacesOrderCaption: "Impedeix que el macOS reordeni els Spaces per l’ús recent. Si ho desactives, torna la configuració anterior. El Dock es pot reiniciar un cop.",
         quitAppsName: "Surt de les apps",
-        quitAppsCaption: "Mostra les apps obertes per sortir-ne d’una en una, de totes o de totes menys la del davant. Sempre veus la llista abans que se’n tanqui cap."
+        quitAppsCaption: "Mostra les apps obertes per sortir-ne d’una en una, de totes o de totes menys la del davant. Sempre veus la llista abans que se’n tanqui cap.",
+        shelfAirDropDropHere: "Drop to send",
+        shelfAirDropHelp: "Drop files here to send them by AirDrop. Click to send the shelf’s files.",
+        shelfAirDropToggle: "Show an AirDrop box beside the shelf",
+        shelfAirDropCaption: "Files dropped on the box go straight to AirDrop, where you pick who receives them. They are not kept in the shelf.",
+        shelfAirDropUnavailable: "AirDrop isn’t available. Turn it on in Control Center."
     )
 }

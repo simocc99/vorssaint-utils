@@ -1927,7 +1927,7 @@ def main():
               "    func dragItemsForTile(", "    struct PreparedDrag", "    func prepareDrag(",
               "    private static func readDragFiles(", "    func finishPreparingDrag(",
               "    func resolveFileForOpening(", "    func resolveActionFiles(",
-              "    private var selectionOrEverything:", "    private func retireMissing(",
+              "    private func retireMissing(",
               "    private static func actionLeaves(", "    func resolveTileMenu(", "    private func applyHealedFiles(",
               "    private static func resolvedBookmarkPath(",
               "    private static func resolutionCandidates(", "    private static func applying(",
