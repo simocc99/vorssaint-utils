@@ -133,4 +133,9 @@ edit("Sources/Vorssaint/Core/FeaturePresets.swift",
      "        case .essential, .battery:\n            return []\n",
      "        case .essential:\n            return [DefaultsKey.notchEnabled]\n        case .battery:\n            return []\n", count=1)
 
+# 10. A new setup is pinned to the spacious size by upstream: pin it small.
+edit("Sources/Vorssaint/Core/Defaults.swift",
+     "            defaults.set(NotchSize.spacious.rawValue, forKey: DefaultsKey.notchSize)\n",
+     "            defaults.set(NotchSize.compact.rawValue, forKey: DefaultsKey.notchSize)\n", count=1)
+
 print(f"personalize: this checkout now builds {NAME}.app ({BUNDLE})")
