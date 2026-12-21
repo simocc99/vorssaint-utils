@@ -122,4 +122,15 @@ edit("Sources/Vorssaint/Core/Defaults.swift",
      "        DefaultsKey.notchControlOrder: \"\",\n        DefaultsKey.notchSize: NotchSize.spacious.rawValue,\n",
      "        DefaultsKey.notchControlOrder: \"\",\n        DefaultsKey.notchSize: NotchSize.compact.rawValue,\n", count=1)
 
+# 9. The guided setup's starting set includes the Dynamic Island, switched on,
+#    so it is not removed again when the setup finishes.
+edit("Sources/Vorssaint/Core/FeaturePresets.swift",
+     "            return [.mixer, .keepAwake,\n",
+     "            return [.mixer, .keepAwake,\n"
+     "                    .notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer,\n"
+     "                    .notchAccessories, .notchLyrics, .notchQueue, .notchDownloads,\n", count=1)
+edit("Sources/Vorssaint/Core/FeaturePresets.swift",
+     "        case .essential, .battery:\n            return []\n",
+     "        case .essential:\n            return [DefaultsKey.notchEnabled]\n        case .battery:\n            return []\n", count=1)
+
 print(f"personalize: this checkout now builds {NAME}.app ({BUNDLE})")
