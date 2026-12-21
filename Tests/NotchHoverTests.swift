@@ -33,6 +33,7 @@ enum NotchHoverTests {
                 case DefaultsKey.notchOpenOnHover: return enabled
                 case DefaultsKey.notchHoverInFullscreen: return fullscreenHover
                 case DefaultsKey.notchCloseOnPointerExit: return closeAfterClick
+                case DefaultsKey.notchOpenOnControlClick: return false
                 default: return expands
                 }
             }
