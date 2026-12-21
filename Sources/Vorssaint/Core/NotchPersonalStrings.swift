@@ -64,6 +64,7 @@ extension FeatureStrings {
     static func notchPersonal(_ language: AppLanguage) -> NotchPersonalStrings {
         switch language {
         case .it: return .it
+        case .nl: return .nl
         default: return .enUS
         }
     }
@@ -118,4 +119,28 @@ extension NotchPersonalStrings {
         importFailed: "Quel file non contiene profili.", nextProfile: "Profilo successivo", systemSettings: "Impostazioni di Sistema",
         power: "Profili per alimentazione", powerPluggedIn: "Con il caricabatterie", powerOnBattery: "A batteria",
         powerHint: "Il profilo si applica appena colleghi o scolleghi il caricabatterie.", imported: "profili aggiunti")
+    static let nl = NotchPersonalStrings(
+        yours: "Je eigen", app: "App…", item: "Bestand of map…", web: "Website", webPrompt: "voorbeeld.nl",
+        shortcut: "Opdracht", shortcutPrompt: "Exacte naam in de Opdrachten-app", add: "Voeg toe",
+        icon: "Icoon", originalIcon: "Origineel", profiles: "Eilandprofielen",
+        profilesHint: "Bewaar hoe het eiland nu is ingedeeld en schakel er met één klik naar terug, hier of met een knop die je aan het eiland toevoegt.",
+        profileName: "Naam, bijvoorbeeld Werk", save: "Bewaar", apply: "Gebruik", delete: "Verwijder",
+        full: "Er is geen ruimte voor nog een profiel. Verwijder eerst een profiel.",
+        touch: "Grotere knoppen voor aanraking", touchAutomatic: "Als ik aanraak", touchAlways: "Altijd", touchNever: "Nooit",
+        touchHint: "Op een aanraakscherm worden de kleine knoppen van het eiland groter zodra je een vinger gebruikt. Gebeurt dat niet, kies dan Altijd.",
+        preview: "Voorvertoning MacBook OLED", previewToggle: "Teken het eiland als pil",
+        previewHint: "Toont de vorm die het rond de pilvormige camera aanneemt. Het bootst alleen het scherm na: het eiland van Apple en aanraking worden niet gesimuleerd.",
+        apple: "Eiland van Apple", appleToggle: "Laat volume en opladen aan dat eiland over",
+        appleHint: "Dit eiland gaat een paar seconden opzij, zodat de systeemindicator zichtbaar is.",
+        schedule: "Profielen op tijd", scheduleHint: "Een profiel wordt toegepast zodra het tijdvak begint. Wat je met de hand wijzigt, blijft staan tot het volgende tijdvak begint.",
+        scheduleFrom: "Van", scheduleTo: "tot", scheduleAdd: "Voeg een tijdvak toe",
+        scheduleNeedsProfile: "Bewaar eerst een profiel en geef het dan een tijdvak.",
+        displays: "Profielen per scherm", displaysWithMonitor: "Met een monitor aangesloten", displaysAlone: "MacBook alleen",
+        displaysNone: "Geen", displaysHint: "Het profiel wordt toegepast zodra je een monitor aansluit of loskoppelt.",
+        apps: "Profielen per app", appsAdd: "Kies een app…",
+        appsHint: "Het profiel wordt toegepast zodra die app vooraan komt. Het blijft staan als je de app verlaat.",
+        exportProfiles: "Exporteer…", importProfiles: "Importeer…",
+        importFailed: "Dat bestand bevat geen profielen.", nextProfile: "Volgend profiel", systemSettings: "Systeeminstellingen",
+        power: "Profielen per voeding", powerPluggedIn: "Aan de lader", powerOnBattery: "Op de accu",
+        powerHint: "Het profiel wordt toegepast zodra je de lader aansluit of loskoppelt.", imported: "profielen toegevoegd")
 }

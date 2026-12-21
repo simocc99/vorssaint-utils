@@ -28,7 +28,9 @@ extension FeatureStrings {
         case .ja: return .ja
         case .ko: return .ko
         case .uk: return .uk
-        case .nl, .ca, .cs: return .enUS
+        case .nl: return .nl
+        case .ca: return .ca
+        case .cs: return .cs
         case .zhHans: return .zhHans
         case .zhTW: return .zhTW
         case .zhHK: return .zhHK
@@ -49,6 +51,9 @@ extension NotchHiddenAppsStrings {
     static let ja = NotchHiddenAppsStrings(listTitle: "これらのAppで非表示", addButton: "Appを追加…", removeButton: "削除", ruleLabel: "非表示にするとき", inFullScreen: "フルスクリーン時", always: "常に", caption: "これらのAppのいずれかがフルスクリーンで前面にある間、Dynamic Islandは切り欠きやポイント領域を残さずに退きます。「常に」を選ぶと、Appが前面にあるときはいつでも非表示になります。")
     static let ko = NotchHiddenAppsStrings(listTitle: "이 앱에서 숨기기", addButton: "앱 추가…", removeButton: "제거", ruleLabel: "숨길 때", inFullScreen: "전체 화면에서", always: "항상", caption: "이 앱 중 하나가 전체 화면으로 앞에 있는 동안 Dynamic Island는 노치 영역이나 포인터 영역 없이 비켜 있습니다. 앱이 앞에 있을 때마다 숨기려면 항상을 선택하세요.")
     static let uk = NotchHiddenAppsStrings(listTitle: "Приховувати в цих програмах", addButton: "Додати програму…", removeButton: "Видалити", ruleLabel: "Коли приховувати", inFullScreen: "У повноекранному режимі", always: "Завжди", caption: "Поки одна з цих програм на передньому плані в повноекранному режимі, Dynamic Island не заважає: без вирізу й без області наведення. Виберіть «Завжди», щоб приховувати її щоразу, коли програма на передньому плані.")
+    static let nl = NotchHiddenAppsStrings(listTitle: "Verberg in deze apps", addButton: "Voeg een app toe…", removeButton: "Verwijder", ruleLabel: "Wanneer verbergen", inFullScreen: "In volledig scherm", always: "Altijd", caption: "Zolang een van deze apps vooraan staat in volledig scherm, blijft Dynamic Island uit de weg, zonder uitsnede of hoverzone. Kies Altijd om hem te verbergen wanneer de app vooraan staat.")
+    static let ca = NotchHiddenAppsStrings(listTitle: "Amaga en aquestes apps", addButton: "Afegeix una app…", removeButton: "Elimina", ruleLabel: "Quan amagar-la", inFullScreen: "En pantalla completa", always: "Sempre", caption: "Mentre una d’aquestes apps és al davant en pantalla completa, la Dynamic Island no destorba, sense osques ni àrea de passada del punter. Tria Sempre per amagar-la sempre que l’app sigui al davant.")
+    static let cs = NotchHiddenAppsStrings(listTitle: "Skrýt v těchto aplikacích", addButton: "Přidat aplikaci…", removeButton: "Odebrat", ruleLabel: "Kdy skrýt", inFullScreen: "V režimu celé obrazovky", always: "Vždy", caption: "Dokud je jedna z těchto aplikací v popředí na celé obrazovce, Dynamic Island nepřekáží, bez výřezu a bez oblasti pro najetí. Zvolte Vždy, aby se skryla, kdykoli je aplikace v popředí.")
     static let zhHans = NotchHiddenAppsStrings(listTitle: "在这些 App 中隐藏", addButton: "添加 App…", removeButton: "移除", ruleLabel: "何时隐藏", inFullScreen: "全屏时", always: "始终", caption: "当这些 App 之一以全屏位于前台时，Dynamic Island会完全让开，不留刘海区域或悬停区域。选择“始终”可在该 App 位于前台时一律隐藏。")
     static let zhTW = NotchHiddenAppsStrings(listTitle: "在這些 App 中隱藏", addButton: "加入 App…", removeButton: "移除", ruleLabel: "何時隱藏", inFullScreen: "全螢幕時", always: "永遠", caption: "當這些 App 之一以全螢幕位於前景時，Dynamic Island會完全讓開，不留瀏海區域或停留區域。選擇「永遠」可在該 App 位於前景時一律隱藏。")
     static let zhHK = NotchHiddenAppsStrings(listTitle: "在這些 App 中隱藏", addButton: "加入 App…", removeButton: "移除", ruleLabel: "何時隱藏", inFullScreen: "全螢幕時", always: "永遠", caption: "當這些 App 之一以全螢幕位於前景時，Dynamic Island會完全讓開，不留瀏海區域或停留區域。選擇「永遠」可在該 App 位於前景時一律隱藏。")
