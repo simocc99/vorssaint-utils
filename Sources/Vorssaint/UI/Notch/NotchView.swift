@@ -303,16 +303,8 @@ struct NotchView: View {
         let bottomFeedback = readsBelow ? feedback : nil
         let wraps = geometry.pageTop == .wrapsCamera
         return page
-            .environment(\.notchMenuHosted, true)
             .frame(width: contentSize.width, height: contentSize.height, alignment: .top)
             .clipShape(NotchPageClip(top: geometry.pageTopInset))
-            .overlayPreferenceValue(NotchMenuOverlayKey.self) { request in
-                if let request {
-                    NotchMenuOverlayLayer(request: request)
-                        .frame(width: contentSize.width, height: contentSize.height)
-                        .clipShape(NotchPageClip(top: geometry.pageTopInset))
-                }
-            }
             // With no title on screen, VoiceOver still names the page.
             .accessibilityElement(children: .contain)
             .accessibilityLabel(pageName)
@@ -336,10 +328,19 @@ struct NotchView: View {
                 }
             }
             .environment(\.notchBand, band)
+            .environment(\.notchMenuHosted, true)
             .padding(.horizontal, NotchLayout.horizontalInset)
             .padding(.top, geometry.headerTopInset)
             .padding(.bottom, NotchLayout.bottomInset)
             .frame(width: expandedSize.width, height: expandedSize.height, alignment: .top)
+            // Menus from the page and from the top row draw their card here,
+            // centred over the whole island, so none is cut by an edge.
+            .overlayPreferenceValue(NotchMenuOverlayKey.self) { request in
+                if let request {
+                    NotchMenuOverlayLayer(request: request)
+                        .frame(width: expandedSize.width, height: expandedSize.height)
+                }
+            }
             // The island grows by the row while the reading shows there.
             .overlay(alignment: .bottom) {
                 if let feedback = bottomFeedback {
