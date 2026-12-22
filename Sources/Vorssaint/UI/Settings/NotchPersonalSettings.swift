@@ -54,6 +54,16 @@ struct NotchPersonalChooser: View {
                     .buttonStyle(.plain)
                 }
             }
+            let airDrop = NotchQuickAction.custom(.airDrop)
+            Button { choose(airDrop) } label: {
+                Label("AirDrop", systemImage: airDrop.symbol)
+                    .font(.system(size: 11)).lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .background(selected == airDrop ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.07),
+                                in: RoundedRectangle(cornerRadius: 9))
+            }
+            .buttonStyle(.plain)
             let profiles = NotchProfiles.names()
             if profiles.count > 1 {
                 let next = NotchQuickAction.custom(.nextProfile)

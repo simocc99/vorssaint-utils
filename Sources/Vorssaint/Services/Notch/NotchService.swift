@@ -2142,6 +2142,19 @@ final class NotchService: ObservableObject {
         return true
     }
 
+    /// Asks for files, then hands them to AirDrop, which opens its own window to
+    /// pick the person. Reached from an AirDrop button in the island.
+    private static func chooseFilesForAirDrop() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.prompt = "AirDrop"
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        NSSharingService(named: .sendViaAirDrop)?.perform(withItems: panel.urls)
+    }
+
     func activateQuickAction(_ action: NotchQuickAction) {
         guard NotchSupport.isEnabled(), action.isAvailable() else { return }
         switch action {
@@ -2154,6 +2167,8 @@ final class NotchService: ObservableObject {
                 NotchProfiles.apply(name)
             } else if case .nextProfile = link {
                 NotchProfiles.applyNext()
+            } else if case .airDrop = link {
+                perform { Self.chooseFilesForAirDrop() }
             } else if let url = link.url {
                 perform { NSWorkspace.shared.open(url) }
             }

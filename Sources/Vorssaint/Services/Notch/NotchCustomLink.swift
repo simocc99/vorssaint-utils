@@ -17,6 +17,8 @@ enum NotchCustomLink: Hashable {
     case nextProfile
     /// A page of System Settings, from the fixed list in `settingsPanes`.
     case settingsPane(key: String)
+    /// Picks files and hands them to AirDrop.
+    case airDrop
 
     static let prefix = "my."
     /// Long enough for any real path or address, short enough that twelve
@@ -32,6 +34,7 @@ enum NotchCustomLink: Hashable {
         case .profile: return "profile"
         case .nextProfile: return "cycle"
         case .settingsPane: return "settings"
+        case .airDrop: return "airdrop"
         }
     }
 
@@ -42,6 +45,7 @@ enum NotchCustomLink: Hashable {
         case .shortcut(let name), .profile(let name): return name
         case .nextProfile: return "next"
         case .settingsPane(let key): return key
+        case .airDrop: return "send"
         }
     }
 
@@ -61,6 +65,7 @@ enum NotchCustomLink: Hashable {
         case "profile": self = .profile(name: value)
         case "cycle" where value == "next": self = .nextProfile
         case "settings" where Self.settingsPanes[value] != nil: self = .settingsPane(key: value)
+        case "airdrop" where value == "send": self = .airDrop
         default: return nil
         }
     }
@@ -96,7 +101,7 @@ enum NotchCustomLink: Hashable {
             parts.host = "run-shortcut"
             parts.queryItems = [URLQueryItem(name: "name", value: name)]
             return parts.url
-        case .profile, .nextProfile:
+        case .profile, .nextProfile, .airDrop:
             return nil
         case .settingsPane(let key):
             return Self.settingsPanes[key].flatMap { URL(string: "x-apple.systempreferences:" + $0.identifier) }
@@ -111,6 +116,7 @@ enum NotchCustomLink: Hashable {
         case .shortcut: return "wand.and.rays"
         case .profile: return "person.crop.rectangle.stack"
         case .nextProfile: return "arrow.triangle.2.circlepath"
+        case .airDrop: return "airdrop"
         case .settingsPane(let key): return Self.settingsPanes[key]?.symbol ?? "gearshape"
         }
     }
@@ -129,6 +135,8 @@ enum NotchCustomLink: Hashable {
             return name
         case .nextProfile:
             return FeatureStrings.notchPersonal(L10n.shared.language).nextProfile
+        case .airDrop:
+            return "AirDrop"
         case .settingsPane(let key):
             return Self.paneTitle(key, language: L10n.shared.language)
         }

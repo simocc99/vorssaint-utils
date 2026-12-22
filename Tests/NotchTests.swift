@@ -2370,6 +2370,12 @@ enum NotchTests {
         suite.expect(NotchCustomLink(id: NotchCustomLink.nextProfile.id) == .nextProfile
                      && NotchQuickAction(id: NotchQuickAction.custom(.nextProfile).id) == .custom(.nextProfile),
                      "the next-profile button is kept in the saved layout like any other")
+        suite.expect(NotchCustomLink(id: NotchCustomLink.airDrop.id) == .airDrop
+                     && NotchQuickAction(id: NotchQuickAction.custom(.airDrop).id) == .custom(.airDrop)
+                     && NotchCustomLink.airDrop.url == nil
+                     && NotchCustomLink(id: "my.airdrop:other") == nil
+                     && !NotchQuickAction.custom(.airDrop).switchesProfiles,
+                     "the AirDrop button is kept in the saved layout and opens no address")
         suite.expect(NotchQuickAction.custom(.nextProfile).switchesProfiles
                      && NotchQuickAction.custom(.profile(name: "A")).switchesProfiles
                      && !NotchQuickAction.pin.switchesProfiles,

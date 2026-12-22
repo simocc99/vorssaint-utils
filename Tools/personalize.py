@@ -127,6 +127,7 @@ edit("Sources/Vorssaint/Core/Defaults.swift",
      "            defaults.set(true, forKey: DefaultsKey.notchHideUntilHover)\n"
      "            defaults.set(0.9, forKey: DefaultsKey.notchHoverDelay)\n"
      "            defaults.set(true, forKey: DefaultsKey.notchOpenOnControlClick)\n"
+     "            defaults.set(\"keyboardLight,panel,commandBar,scratchpad\", forKey: DefaultsKey.notchHiddenControls)\n"
      "            for key in [DefaultsKey.notchVolume, DefaultsKey.notchBrightness, DefaultsKey.notchBattery, DefaultsKey.notchKeyboardLight] {\n"
      "                defaults.set(false, forKey: key)\n"
      "            }\n"
