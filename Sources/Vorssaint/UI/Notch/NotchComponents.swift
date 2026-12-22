@@ -953,6 +953,7 @@ private struct NotchMenuTopKey: PreferenceKey {
 /// of its own, and in the island it opened half under the island's panel.
 struct NotchInlineMenuCard: View {
     let items: [NotchMenuItem]
+    var maxHeight: CGFloat = 230
     let pick: (NotchMenuItem) -> Void
 
     var body: some View {
@@ -989,7 +990,7 @@ struct NotchInlineMenuCard: View {
             .padding(5)
         }
         .frame(width: 176)
-        .frame(maxHeight: 230)
+        .frame(maxHeight: maxHeight)
         .fixedSize(horizontal: true, vertical: true)
         .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
@@ -1028,7 +1029,11 @@ struct NotchMenuOverlayLayer: View {
             Color.black.opacity(0.4)
                 .contentShape(Rectangle())
                 .onTapGesture { request.dismiss() }
-            NotchInlineMenuCard(items: request.items) { request.pick($0) }
+            // Never taller than the page, so no entry sits under the island's edge.
+            GeometryReader { proxy in
+                NotchInlineMenuCard(items: request.items, maxHeight: max(80, min(230, proxy.size.height - 20))) { request.pick($0) }
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
         }
         .transition(.opacity)
     }
