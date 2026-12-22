@@ -15,10 +15,33 @@ enum DebugSnapshotHook {
         tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.open"), object: nil, queue: .main) { _ in
             NotchService.shared.open(nil, pinned: false, takeFocus: true)
         })
+        tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.tap"), object: nil, queue: .main) { note in
+            let x = (note.userInfo?["x"] as? NSNumber)?.doubleValue ?? 0
+            let y = (note.userInfo?["y"] as? NSNumber)?.doubleValue ?? 0
+            let right = (note.userInfo?["right"] as? NSNumber)?.boolValue ?? false
+            tap(x: CGFloat(x), y: CGFloat(y), rightClick: right)
+        })
         tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.snapshot"), object: nil, queue: .main) { note in
             let path = (note.userInfo?["path"] as? String) ?? "/tmp/isola-snapshot.png"
             save(to: path)
         })
+    }
+
+    /// Sends a click straight to the panel's window, in points from its
+    /// top-left corner, so no accessibility permission is needed.
+    private static func tap(x: CGFloat, y: CGFloat, rightClick: Bool) {
+        guard let window = NSApp.windows.first(where: { $0 is NotchPanel && $0.isVisible }),
+              let content = window.contentView else { return }
+        let point = NSPoint(x: x, y: content.bounds.height - y)
+        let down: NSEvent.EventType = rightClick ? .rightMouseDown : .leftMouseDown
+        let up: NSEvent.EventType = rightClick ? .rightMouseUp : .leftMouseUp
+        for (index, type) in [down, up].enumerated() {
+            guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                                                 timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: window.windowNumber, context: nil,
+                                                 eventNumber: index, clickCount: 1, pressure: 1) else { continue }
+            window.sendEvent(event)
+        }
     }
 
     private static func save(to path: String) {
