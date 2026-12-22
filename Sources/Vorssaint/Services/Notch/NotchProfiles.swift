@@ -25,8 +25,9 @@ enum NotchProfiles {
     ]
 
     static func cleanName(_ typed: String) -> String {
-        String(typed.components(separatedBy: .newlines).joined(separator: " ")
+        String(String(typed.components(separatedBy: .newlines).joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines).prefix(maximumNameLength))
+            .trimmingCharacters(in: .whitespaces))
     }
 
     private static func all(in defaults: UserDefaults) -> [String: [String: Any]] {
@@ -109,6 +110,25 @@ enum NotchProfiles {
         var profiles = all(in: defaults)
         profiles[name] = nil
         defaults.set(profiles, forKey: DefaultsKey.notchProfiles)
+        // Rules that still name the deleted profile would point at nothing.
+        if defaults.string(forKey: DefaultsKey.notchActiveProfile) == name {
+            defaults.removeObject(forKey: DefaultsKey.notchActiveProfile)
+        }
+        if var schedule = defaults.array(forKey: DefaultsKey.notchProfileSchedule) as? [[String: Any]] {
+            schedule.removeAll { ($0["profile"] as? String) == name }
+            if schedule.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchProfileSchedule) }
+            else { defaults.set(schedule, forKey: DefaultsKey.notchProfileSchedule) }
+        }
+        if var apps = defaults.array(forKey: DefaultsKey.notchAppProfiles) as? [[String: String]] {
+            apps.removeAll { $0["profile"] == name }
+            if apps.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchAppProfiles) }
+            else { defaults.set(apps, forKey: DefaultsKey.notchAppProfiles) }
+        }
+        if var power = defaults.dictionary(forKey: DefaultsKey.notchPowerProfiles) as? [String: String] {
+            power = power.filter { $0.value != name }
+            if power.isEmpty { defaults.removeObject(forKey: DefaultsKey.notchPowerProfiles) }
+            else { defaults.set(power, forKey: DefaultsKey.notchPowerProfiles) }
+        }
     }
 }
 

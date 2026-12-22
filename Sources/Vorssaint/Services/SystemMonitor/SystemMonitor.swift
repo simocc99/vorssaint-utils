@@ -1185,6 +1185,7 @@ final class SystemMonitor: ObservableObject {
             lastCPUUsageReadAt = nil
             return nil
         }
+        guard busy >= previous.busy else { return nil }
         return Double(busy - previous.busy) / Double(total - previous.total)
     }
 
@@ -1198,6 +1199,7 @@ final class SystemMonitor: ObservableObject {
                                            IOServiceMatching("IOAccelerator"),
                                            &iterator) == kIOReturnSuccess else { return nil }
         defer { IOObjectRelease(iterator) }
+        var busiest: Double?
 
         // The advance lives in the `while` condition so the `defer` only
         // releases. With the advance inside the defer, returning from the loop
@@ -1213,11 +1215,13 @@ final class SystemMonitor: ObservableObject {
             guard let ref = IORegistryEntryCreateCFProperty(entry, "PerformanceStatistics" as CFString,
                                                             kCFAllocatorDefault, 0),
                   let stats = ref.takeRetainedValue() as? [String: Any],
-                  let utilization = stats["Device Utilization %"] as? Int
+                  let utilization = (stats["Device Utilization %"] as? NSNumber)?.doubleValue
             else { continue }
-            return Double(utilization) / 100.0
+            // Several accelerators (an eGPU, dual graphics) each report their
+            // own load; the busiest one is the number worth showing.
+            busiest = max(busiest ?? 0, utilization / 100.0)
         }
-        return nil
+        return busiest
     }
 
     // MARK: - Memory pressure

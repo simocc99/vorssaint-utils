@@ -10,6 +10,8 @@ enum NotchHoverTests {
     final class NSEvent {
         typealias EventTypeMask = AppKit.NSEvent.EventTypeMask
         static var mouseLocation = CGPoint.zero
+        var type = AppKit.NSEvent.EventType.mouseMoved
+        var modifierFlags = AppKit.NSEvent.ModifierFlags()
         static var global: [Int: (NSEvent) -> Void] = [:]
         static var local: [Int: (NSEvent) -> NSEvent?] = [:]
         static var nextID = 0

@@ -3160,13 +3160,15 @@ final class NotchService: ObservableObject {
         // Set to open on a Control-click, a resting pointer opens nothing, so
         // the system's own island under it stays clickable. One observer
         // watches both the movement and the click.
-        if let token = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown], handler: { [weak self] _ in
+        if let token = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .rightMouseDown], handler: { [weak self] event in
             guard UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnControlClick) else {
                 self?.hover(true)
                 return
             }
-            guard CGEventSource.flagsState(.combinedSessionState).contains(.maskControl),
-                  CGEventSource.buttonState(.combinedSessionState, button: .left),
+            // Read the event itself: polling the live button state drops a
+            // quick click that is already released when the handler runs.
+            guard event.type == .leftMouseDown || event.type == .rightMouseDown,
+                  event.modifierFlags.contains(.control),
                   let self, !self.expanded else { return }
             let area = self.geometry.physicalCamera?.insetBy(dx: -12, dy: -4)
             if area?.contains(NSEvent.mouseLocation) == true { self.open(takeFocus: true) }

@@ -266,7 +266,7 @@ enum NotchPowerProfiles {
 
     static var isPluggedIn: Bool {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else { return false }
-        return IOPSGetProvidingPowerSourceType(info)?.takeRetainedValue() as String? == kIOPSACPowerValue
+        return IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() as String? == kIOPSACPowerValue
     }
 
     static func profile(pluggedIn: Bool, choice: Choice, existing: [String]) -> String? {

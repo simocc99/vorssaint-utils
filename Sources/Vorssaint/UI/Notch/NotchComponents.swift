@@ -225,7 +225,10 @@ struct NotchInlineConfirmButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
+        // The ZStack always exists, so onDisappear fires only when the whole
+        // control leaves, not when the trash button swaps for the choices.
+        ZStack {
+          Group {
             if asking {
                 HStack(spacing: 4) {
                     choice(cancelTitle, destructive: false) { set(false) }
@@ -247,6 +250,7 @@ struct NotchInlineConfirmButton: View {
                     })
                     .transition(.opacity)
             }
+          }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.18), value: asking)
         .onDisappear { resetWork?.cancel(); resetWork = nil; askWork?.cancel(); askWork = nil }
