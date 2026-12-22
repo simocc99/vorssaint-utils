@@ -13,7 +13,13 @@ enum DebugSnapshotHook {
         guard UserDefaults.standard.bool(forKey: "debugSnapshotHook"), tokens.isEmpty else { return }
         let center = DistributedNotificationCenter.default()
         tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.open"), object: nil, queue: .main) { _ in
-            NotchService.shared.open(nil, pinned: false, takeFocus: true)
+            // Pinned, so the island stays open while a script drives it.
+            NotchService.shared.open(nil, pinned: true, takeFocus: true)
+        })
+        tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.page"), object: nil, queue: .main) { note in
+            if let name = note.userInfo?["name"] as? String, let module = NotchModule(rawValue: name) {
+                NotchService.shared.select(module)
+            }
         })
         tokens.append(center.addObserver(forName: Notification.Name("it.simocc99.debug.tap"), object: nil, queue: .main) { note in
             let x = (note.userInfo?["x"] as? NSNumber)?.doubleValue ?? 0
