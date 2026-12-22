@@ -997,6 +997,43 @@ struct NotchInlineMenuCard: View {
     }
 }
 
+/// A menu asking the island's page to draw its card. The page draws it centred
+/// over everything, so a card never lands under a neighbour or past an edge.
+struct NotchMenuOverlayRequest {
+    let items: [NotchMenuItem]
+    let pick: (NotchMenuItem) -> Void
+    let dismiss: () -> Void
+}
+
+struct NotchMenuOverlayKey: PreferenceKey {
+    static let defaultValue: NotchMenuOverlayRequest? = nil
+    static func reduce(value: inout NotchMenuOverlayRequest?, nextValue: () -> NotchMenuOverlayRequest?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct NotchMenuHostedKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// True where the island's page draws menu cards itself.
+    var notchMenuHosted: Bool {
+        get { self[NotchMenuHostedKey.self] }
+        set { self[NotchMenuHostedKey.self] = newValue }
+    }
+}
+
+struct NotchMenuOverlayLayer: View {
+    let request: NotchMenuOverlayRequest
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .contentShape(Rectangle())
+                .onTapGesture { request.dismiss() }
+            NotchInlineMenuCard(items: request.items) { request.pick($0) }
+        }
+        .transition(.opacity)
+    }
+}
+
 /// A control SwiftUI draws in full that opens a menu of choices inside the
 /// island. `Menu` cannot do this: its borderless style turns the label into a
 /// pop-up button title, one line cut with an ellipsis, images moved to the
@@ -1010,6 +1047,7 @@ struct NotchMenuButton<Label: View>: View {
     @State private var top: CGFloat = 0
     @State private var closeWork: DispatchWorkItem?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.notchMenuHosted) private var hosted
 
     /// The top row's menus open down; those lower in the island open up.
     private var dropsDown: Bool { top < 140 }
@@ -1021,8 +1059,12 @@ struct NotchMenuButton<Label: View>: View {
                 Color.clear.preference(key: NotchMenuTopKey.self, value: proxy.frame(in: .global).minY)
             })
             .onPreferenceChange(NotchMenuTopKey.self) { top = $0 }
+            .preference(key: NotchMenuOverlayKey.self, value: hosted && open
+                ? NotchMenuOverlayRequest(items: items, pick: { item in setOpen(false); item.action() },
+                                          dismiss: { setOpen(false) })
+                : nil)
             .overlay(alignment: dropsDown ? .bottom : .top) {
-                if open {
+                if open && !hosted {
                     NotchInlineMenuCard(items: items) { item in
                         setOpen(false)
                         item.action()

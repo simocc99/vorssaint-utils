@@ -622,6 +622,7 @@ struct NotchKeepAwakeDurationButton: View {
     @ObservedObject private var l10n = L10n.shared
     @State private var open = false
     @State private var closeWork: DispatchWorkItem?
+    @Environment(\.notchMenuHosted) private var hosted
 
     var body: some View {
         // The lengths open as a card inside the island, above the chevron: a
@@ -634,8 +635,13 @@ struct NotchKeepAwakeDurationButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(NotchButtonStyle(cornerRadius: 9))
+        .preference(key: NotchMenuOverlayKey.self, value: hosted && open
+            ? NotchMenuOverlayRequest(items: items.filter { !$0.isSeparator },
+                                      pick: { item in setOpen(false); item.action() },
+                                      dismiss: { setOpen(false) })
+            : nil)
         .overlay(alignment: .top) {
-            if open {
+            if open && !hosted {
                 durationCard
                     .alignmentGuide(.top) { $0[.bottom] + 6 }
                     .transition(.opacity)

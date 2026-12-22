@@ -303,8 +303,16 @@ struct NotchView: View {
         let bottomFeedback = readsBelow ? feedback : nil
         let wraps = geometry.pageTop == .wrapsCamera
         return page
+            .environment(\.notchMenuHosted, true)
             .frame(width: contentSize.width, height: contentSize.height, alignment: .top)
             .clipShape(NotchPageClip(top: geometry.pageTopInset))
+            .overlayPreferenceValue(NotchMenuOverlayKey.self) { request in
+                if let request {
+                    NotchMenuOverlayLayer(request: request)
+                        .frame(width: contentSize.width, height: contentSize.height)
+                        .clipShape(NotchPageClip(top: geometry.pageTopInset))
+                }
+            }
             // With no title on screen, VoiceOver still names the page.
             .accessibilityElement(children: .contain)
             .accessibilityLabel(pageName)
