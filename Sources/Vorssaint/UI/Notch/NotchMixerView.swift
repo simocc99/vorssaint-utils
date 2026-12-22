@@ -630,18 +630,61 @@ private struct NotchAppFader: View {
     }
 
     private var actionsMenu: some View {
-        Menu { actions } label: {
+        NotchMenuButton(title: "\(strings.actions): \(app.name)", items: actionItems, cornerRadius: 6) {
             Image(systemName: "ellipsis")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .frame(width: 24, height: 28)
                 .contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
         .help(strings.actions)
-        .accessibilityLabel("\(strings.actions): \(app.name)")
+    }
+
+    /// The same choices as `actions`, as a card inside the island: a native
+    /// menu is a window of its own and landed half under the island.
+    private var actionItems: [NotchMenuItem] {
+        var items: [NotchMenuItem] = []
+        if app.persistenceID != nil {
+            items.append(NotchMenuItem(title: isPinned ? strings.unpin : strings.pinFirst,
+                                       symbol: isPinned ? "pin.slash" : "pin") { togglePin() })
+            items.append(NotchMenuItem(title: strings.moveLeft, symbol: "arrow.left", enabled: moveBack != nil) { moveBack?() })
+            items.append(NotchMenuItem(title: strings.moveRight, symbol: "arrow.right", enabled: moveForward != nil) { moveForward?() })
+        }
+        if app.supportsVolumeOverride {
+            items.append(.separator)
+            let allowed = !app.isBypassed
+            items.append(NotchMenuItem(title: sharingStrings.allowVolumeControl, checked: allowed) {
+                mixer.setCallAppVolumeControl(!allowed, for: app)
+            })
+        }
+        if !app.isBypassed {
+            if app.persistenceID != nil { items.append(.separator) }
+            let current = outputSelection.wrappedValue
+            func output(_ title: String, _ id: String) -> NotchMenuItem {
+                NotchMenuItem(title: title, checked: current == id) { outputSelection.wrappedValue = id }
+            }
+            items.append(output(l10n.s.mixerOutputDefault, MixerRoutingSupport.systemDefaultSelectionID))
+            for device in mixer.outputDevices {
+                items.append(output(device.isDefault ? "\(device.name) (\(l10n.s.mixerOutputCurrent))" : device.name, device.uid))
+            }
+            if let selected = app.selectedOutputDeviceUID,
+               MixerRoutingSupport.needsUnavailableOutputRow(selectedUID: selected,
+                                                             isUnavailable: app.outputDeviceUnavailable,
+                                                             listedUIDs: mixer.outputDevices.map(\.uid)) {
+                items.append(output(l10n.s.mixerOutputUnavailable, selected))
+            }
+            if mixer.outputDevices.contains(where: { MixerRoutingSupport.isAirPlaySentinel($0.uid) }) {
+                items.append(.separator)
+                items.append(output(l10n.s.mixerAirPlayChooseSpeaker, MixerRoutingSupport.airPlaySpeakerChoiceID))
+            }
+            items.append(.separator)
+            items.append(NotchMenuItem(title: l10n.s.mixerResetTooltip, enabled: canResetVolume) { mixer.resetVolume(for: app) })
+        }
+        if app.persistenceID != nil {
+            items.append(.separator)
+            items.append(NotchMenuItem(title: l10n.s.mixerHideFromList) { mixer.hideFromList(app) })
+        }
+        return items
     }
 
     @ViewBuilder private var actions: some View {

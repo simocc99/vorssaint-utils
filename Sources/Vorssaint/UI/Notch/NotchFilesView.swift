@@ -161,19 +161,16 @@ struct NotchFilesView: View {
     // A sheet dims the window's transparent margins. A native menu keeps the
     // explicit confirmation beside its trigger and uses the existing menu tracking.
     private var clearMenu: some View {
-        Menu {
-            Button(l10n.s.shelfClearAll, role: .destructive) { shelf.clear() }
-            Button(l10n.s.uninstallerCancel, role: .cancel) {}
-        } label: {
+        NotchMenuButton(title: l10n.s.shelfClearAll,
+                        items: [NotchMenuItem(title: l10n.s.shelfClearAll, symbol: "trash") { shelf.clear() },
+                                NotchMenuItem(title: l10n.s.uninstallerCancel)],
+                        cornerRadius: 9) {
             Image(systemName: "trash")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: 28, height: 28)
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
         .disabled(archives.isRunning)
         .help(l10n.s.shelfClearAll)
         .accessibilityLabel(l10n.s.shelfClearAll)

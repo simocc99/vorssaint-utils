@@ -354,25 +354,16 @@ struct NotchMusicView: View {
         let name = service.sources.first(where: { $0.pid == pid })?.displayName
             ?? pid.flatMap { RadialNowPlayingApplication.playerApplication(bundleIdentifier: nil, pid: $0)?.localizedName }
             ?? playback?.track.appBundleIdentifier ?? extras.playbackSource
-        return Menu {
-            Button { service.selectSource(nil) } label: {
-                if service.sourceIsAutomatic { Label(extras.automaticSource, systemImage: "checkmark") }
-                else { Text(extras.automaticSource) }
-            }
-            Divider()
-            ForEach(service.sources, id: \.pid) { source in
-                let title = source.displayName ?? NSRunningApplication(processIdentifier: source.pid)?.localizedName ?? source.bundleIdentifier
-                Button { service.selectSource(source.selection) } label: {
-                    // The chosen row, even while the automatic player fills its gap.
-                    if source.pid == service.selectedSourcePID {
-                        Label(title, systemImage: "checkmark")
-                    } else { Text(title) }
-                }
-            }
-        } label: {
+        var sourceItems = [NotchMenuItem(title: extras.automaticSource, checked: service.sourceIsAutomatic) { service.selectSource(nil) },
+                           NotchMenuItem.separator]
+        sourceItems += service.sources.map { source in
+            let title = source.displayName ?? NSRunningApplication(processIdentifier: source.pid)?.localizedName ?? source.bundleIdentifier
+            // The chosen row, even while the automatic player fills its gap.
+            return NotchMenuItem(title: title, checked: source.pid == service.selectedSourcePID) { service.selectSource(source.selection) }
+        }
+        return NotchMenuButton(title: extras.playbackSource, items: sourceItems, cornerRadius: 6) {
             Text(name).lineLimit(1).truncationMode(.tail)
         }
-        .menuStyle(.borderlessButton)
         .frame(maxWidth: 110)
         .fixedSize()
         .font(.system(size: 10, weight: .medium))
